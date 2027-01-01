@@ -32,7 +32,7 @@ xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --fixed-fps 60 --audio-dr
 
 ## 새 버전 내기
 1. `build.json`의 숫자를 1 올리고 커밋해서 올립니다.
-2. `tools/publish.sh`를 실행합니다. 시험을 통과하면 [play 릴리스](https://github.com/lolsushi/slap-battle/releases/tag/play)에 올라갑니다.
+2. `tools/publish.sh`를 실행합니다. 시험을 통과하면 `play` 브랜치에 배포 파일이 올라갑니다.
 
 이미 설치한 사람은 게임을 다시 켜기만 하면 새 버전을 받습니다. 단, `scripts/boot.gd`, `project.godot`, Godot 엔진 버전을 바꾼 경우에는 실행 파일을 새로 받아야 합니다.
 

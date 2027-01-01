@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
 # 지금 build.json에 적힌 번호로 새 버전을 낸다. 게임은 켜질 때 latest.json을 보고 이 버전을 받는다.
-# 필요한 것: godot 4.8과 윈도우 내보내기 템플릿, gh 로그인
+# 필요한 것: godot 4.8과 윈도우 내보내기 템플릿
 set -euo pipefail
 cd "$(dirname "$0")/.."
-REPO=lolsushi/slap-battle
-TAG=play
 OUT=build/publish
 BUILD=$(python3 -c 'import json; print(json.load(open("build.json"))["build"])')
 
@@ -21,19 +19,20 @@ SHA=$(sha256sum "$OUT/game-$BUILD.pck" | cut -d' ' -f1)
 echo "{\"build\": $BUILD, \"sha256\": \"$SHA\"}" > "$OUT/latest.json"
 if [ "${1:-}" = "--dry-run" ]; then ls -la "$OUT"; exit 0; fi
 
-ID=$(gh api "repos/$REPO/releases/tags/$TAG" --jq .id 2>/dev/null) || \
-ID=$(gh api "repos/$REPO/releases" -f tag_name=$TAG -f target_commitish="$(git rev-parse HEAD)" \
-  -f name="퇴근 사수 시험판" -f body="게임이 켜질 때 여기서 새 버전을 받습니다. 처음 하는 사람은 LeaveOnTime.exe를 받으면 됩니다." \
-  -F prerelease=true --jq .id)
-OLD=$(gh api "repos/$REPO/releases/$ID/assets?per_page=100" --jq '.[] | "\(.id) \(.name)"')
-if echo "$OLD" | grep -q " game-$BUILD.pck$"; then echo "$BUILD번은 이미 냈습니다. build.json 숫자를 올려주세요."; exit 1; fi
-
-upload() {  # 같은 이름이 있으면 지우고 올린다
-  local old; old=$(echo "$OLD" | awk -v n="$1" '$2 == n {print $1}')
-  [ -z "$old" ] || gh api -X DELETE "repos/$REPO/releases/assets/$old"
-  gh api -X POST "https://uploads.github.com/repos/$REPO/releases/$ID/assets?name=$1" \
-    -H "Content-Type: application/octet-stream" --input "$OUT/$1" --jq '"올림: " + .name'
-}
-upload "game-$BUILD.pck"   # 안내 파일보다 먼저 올려야 중간에 켠 사람도 문제가 없다
-upload "LeaveOnTime.exe"
-upload "latest.json"
+# play 브랜치에는 배포 파일만 둔다. 옛 파일이 쌓이지 않도록 매번 커밋 하나로 새로 만든다.
+REMOTE=$(git remote get-url origin)
+if git fetch -q --depth 1 origin play 2>/dev/null; then
+  LIVE=$(git show FETCH_HEAD:latest.json | python3 -c 'import json,sys; print(json.load(sys.stdin)["build"])')
+  [ "$BUILD" -gt "$LIVE" ] || { echo "$LIVE번까지 이미 냈습니다. build.json 숫자를 올려주세요."; exit 1; }
+  # 방금 켠 사람이 옛 안내를 보고 있을 수 있어 직전 버전은 남겨 둔다.
+  git show "FETCH_HEAD:game-$LIVE.pck" > "$OUT/game-$LIVE.pck"
+fi
+NAME=$(git log -1 --format=%an) MAIL=$(git log -1 --format=%ae)
+SITE=$(mktemp -d)
+cp "$OUT"/*.pck "$OUT/latest.json" "$SITE/"
+git -C "$SITE" init -q -b play
+git -C "$SITE" add -A
+git -C "$SITE" -c user.name="$NAME" -c user.email="$MAIL" commit -qm "Publish build $BUILD"
+git -C "$SITE" push -q --force "$REMOTE" play
+rm -rf "$SITE"
+echo "$BUILD번을 냈습니다. 새 버전이 보이기까지 5분쯤 걸릴 수 있습니다."

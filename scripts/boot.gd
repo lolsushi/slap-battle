@@ -3,7 +3,11 @@ extends Control
 ## 덮어씌우기 전에 읽은 파일은 옛 버전으로 남으므로, 여기서는 다른 스크립트나 그림을 쓰지 않는다.
 ## 인터넷이 안 되거나 문제가 생기면 이미 가진 버전으로 그냥 시작한다.
 
-const FEED := "https://github.com/lolsushi/slap-battle/releases/download/play/"
+## 새 버전을 찾아볼 곳. 차례로 보고 가장 새로운 것을 받는다.
+const FEEDS := [
+	"https://raw.githubusercontent.com/lolsushi/slap-battle/play/",
+	"https://raw.githubusercontent.com/lolsushi/slap-battle/main/dist/",
+]
 const DIR := "user://update"
 const PACK := DIR + "/game.pck"
 const PART := DIR + "/game.part"
@@ -37,11 +41,17 @@ func _update() -> void:
 	var saved := _read(INFO)
 	var have := maxi(built_in, _build_of(saved))
 	_label.text = "새 버전이 있는지 확인하고 있어요"
-	var feed := OS.get_environment("LEAVE_ON_TIME_FEED")  # 시험할 때만 쓴다
-	if feed == "":
-		feed = FEED
-	var latest := await _fetch_info(feed + "latest.json")
-	if _build_of(latest) > have and await _download(feed, latest):
+	var feeds: Array = FEEDS
+	if OS.get_environment("LEAVE_ON_TIME_FEED") != "":  # 시험할 때만 쓴다
+		feeds = OS.get_environment("LEAVE_ON_TIME_FEED").split(",")
+	var latest := {}
+	var latest_feed := ""
+	for feed in feeds:
+		var info := await _fetch_info(feed + "latest.json")
+		if _build_of(info) > _build_of(latest):
+			latest = info
+			latest_feed = feed
+	if _build_of(latest) > have and await _download(latest_feed, latest):
 		saved = latest
 	# 받아 둔 파일이 온전하고 실행 파일에 든 것보다 새로울 때만 덮어씌운다.
 	if _build_of(saved) > built_in and FileAccess.get_sha256(PACK) == str(saved.get("sha256", "")):
@@ -49,7 +59,7 @@ func _update() -> void:
 
 
 func _fetch_info(url: String) -> Dictionary:
-	var answer := await _request(url, "", 5.0)
+	var answer := await _request(url, "", 4.0)
 	if answer.is_empty():
 		return {}
 	var parsed: Variant = JSON.parse_string(answer[3].get_string_from_utf8())
