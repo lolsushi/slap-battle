@@ -86,21 +86,27 @@ func show_title() -> void:
 	var s := _blank()
 	_switch(s)
 	office.set_time(17, 30)
-	for pair in [["hero", Office.HERO_AT], ["boss", Office.ENEMY_AT + Vector3(0.45, 0, 0)]]:
-		var actor := Actor.new(pair[0])
-		actor.position = pair[1]
-		office.add_child(actor)
-		s.tree_exiting.connect(actor.queue_free)
+	office.shot("title", true)
+	var boss := Actor.new("boss")
+	var hero := Actor.new("hero")
+	for pair: Array in [[boss, Vector3(1.75, 0, -1.3)], [hero, Vector3(-1.75, 0, 0.6)]]:
+		office.add_child(pair[0])
+		pair[0].place(pair[1], Vector3(0.1, 0, 5.0))
+		s.tree_exiting.connect(pair[0].queue_free)
+	hero.look_at_point = Vector3(0.3, 1.6, 4.6)
+	boss.look_at_point = Vector3(-1.75, 2.0, 0.6)
+	boss.feel("angry")
 	UI.place(UI.label("퇴근 사수", 190, UI.GOLD, true, 36), Rect2(360, 130, 1200, 220), s)
 	UI.place(UI.label("정시에 나가고 싶다면, 전부 받아쳐라!", 34, UI.PAPER, false, 10), Rect2(360, 365, 1200, 50), s)
-	UI.place(UI.label("시험판 %s" % UI.version(), 22, UI.INK), Rect2(1600, 1030, 300, 36), s)
+	UI.place(UI.label("시험판 %s" % UI.version(), 22, UI.PAPER, false, 8), Rect2(1600, 1030, 300, 36), s)
 	var start := UI.button("시작하기", 50)
 	UI.place(start, Rect2(800, 560, 320, 110), s)
 	start.pressed.connect(start_run)
 	var leave := UI.button("끝내기", 32, false)
 	UI.place(leave, Rect2(850, 695, 220, 72), s)
 	leave.pressed.connect(func(): get_tree().quit())
-	UI.place(UI.label("카드: 위로 끌어 올리기   ·   턴 마치기: E   ·   전체 화면: F11   ·   소리 끄기: M", 24, UI.INK), Rect2(260, 985, 1400, 40), s)
+	s.add_child(UI.panel(Rect2(430, 980, 1060, 56), UI.box(Color("16202bb0"), 28)))
+	UI.place(UI.label("카드: 위로 끌어 올리기   ·   턴 마치기: E   ·   전체 화면: F11   ·   소리 끄기: M", 24, UI.PAPER), Rect2(260, 985, 1400, 40), s)
 
 
 func start_run() -> void:
@@ -194,7 +200,22 @@ func _show_result(won: bool) -> void:
 	_top.visible = false
 	var s := _blank()
 	_switch(s)
-	s.add_child(UI.panel(Rect2(0, 0, 1920, 1080), UI.box(Color("1f2d3ab3"), 0)))
+	s.add_child(UI.panel(Rect2(0, 0, 1920, 1080), UI.box(Color("1f2d3a66"), 0)))
+	office.shot("title", true)
+	var hero := Actor.new("hero")
+	office.add_child(hero)
+	s.tree_exiting.connect(hero.queue_free)
+	hero.place(Vector3(-1.95, 0, 0.3), Vector3(0.1, 0, 5.0))
+	hero.look_at_point = Vector3(0.0, 1.4, 4.6)
+	if won:
+		hero.cheer(9999.0)
+	else:
+		hero.guard()
+		hero.feel("pain")
+		var boss := Actor.new("boss")
+		office.add_child(boss)
+		s.tree_exiting.connect(boss.queue_free)
+		boss.place(Vector3(2.35, 0, -0.9), Vector3(-0.3, 0, 5.0))
 	UI.place(UI.label("칼퇴 성공!" if won else "오늘도 야근…", 130, UI.GOLD if won else UI.RED, true, 30), Rect2(260, 240, 1400, 180), s)
 	var seconds := (Time.get_ticks_msec() - _started) / 1000
 	var facts := "%d분 %d초   ·   %d턴   ·   덱 %d장" % [seconds / 60, seconds % 60, _turns, deck.size()]
@@ -261,8 +282,8 @@ func show_cards(title: String, ids: Array) -> void:
 func _show_menu() -> void:
 	var o := _open_overlay()
 	UI.place(UI.label("잠깐 멈춤", 90, UI.GOLD, true), Rect2(260, 220, 1400, 130), o)
-	var items := [["계속하기", close_overlay], ["처음 화면으로", show_title], ["게임 끝내기", func(): get_tree().quit()]]
+	var items := [["계속하기", close_overlay], ["그래픽: " + office.quality_name(), func(): office.next_quality(); _show_menu()], ["처음 화면으로", show_title], ["게임 끝내기", func(): get_tree().quit()]]
 	for i in items.size():
 		var b := UI.button(items[i][0], 38, i == 0)
-		UI.place(b, Rect2(780, 430 + i * 125, 360, 96), o)
+		UI.place(b, Rect2(730, 390 + i * 122, 460, 96), o)
 		b.pressed.connect(items[i][1])

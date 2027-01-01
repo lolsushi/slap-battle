@@ -1,87 +1,64 @@
 class_name FighterView
 extends Node2D
-## 캐릭터의 체력바, 상태 표시와 맞고 때리는 움직임. 그림 자체는 3D 공간의 Actor가 그린다.
-## 원점은 화면에서 본 발밑이고, body는 움직임을 계산해 Actor에 전하는 틀이다.
+## 등장인물 한 명의 체력바와 상태 표시. 움직임은 3D Actor에 맡긴다.
 
 const BAR := Vector2(300, 30)
 
-var facing := 1.0
-var height := 400.0
-var state := {}
-var body := Node2D.new()
-var actor: Actor
 var office: Office
+var actor: Actor
+var state := {}
+var pinned := Vector2.ZERO  # 정해 두면 화면의 이 자리에 고정되고, 아니면 발밑을 따라다닌다
 
-var _flash_amount := 0.0
-var _flash_tint := Color.WHITE
-var _breath := randf() * TAU
+var _hud := Node2D.new()
 var _bar: Panel
 var _trail: Panel
 var _hp_text: Label
 var _block: Control
 var _block_text: Label
 var _statuses := HBoxContainer.new()
-var _move: Tween
-var _squash := Vector2.ONE
-var _dead := false
 
 
-func setup(art: String, title: String, face: float, in_office: Office, at: Vector3) -> void:
-	facing = face
+func setup(art: String, title: String, in_office: Office, at: Vector3, face_to: Vector3) -> void:
 	office = in_office
 	actor = Actor.new(art)
-	actor.position = at
 	office.add_child(actor)
-	height = actor.pixel_height
-	add_child(body)
-	_follow()
-
-	var hud := Node2D.new()
-	hud.position = Vector2(-BAR.x / 2, 28)
-	add_child(hud)
-	hud.add_child(UI.panel(Rect2(Vector2(-4, -4), BAR + Vector2(8, 8)), UI.box(UI.INK, 16)))
+	actor.place(at, face_to)
+	add_child(_hud)
+	var back := UI.box(Color("16202bcc"), 20)
+	_hud.add_child(UI.panel(Rect2(-16, -14, BAR.x + 32, 84), back))
+	_hud.add_child(UI.panel(Rect2(Vector2(-4, -4), BAR + Vector2(8, 8)), UI.box(UI.INK, 16)))
 	_trail = UI.panel(Rect2(Vector2.ZERO, BAR), UI.box(Color("ffe28a"), 12))
 	_bar = UI.panel(Rect2(Vector2.ZERO, BAR), UI.box(Color("e6464f"), 12))
-	hud.add_child(_trail)
-	hud.add_child(_bar)
-	_hp_text = UI.place(UI.label("", 22, Color.WHITE, false, 8), Rect2(0, -2, BAR.x, BAR.y), hud)
-	UI.place(UI.label(title, 24, UI.PAPER, true, 8), Rect2(0, 32, BAR.x, 34), hud)
+	_hud.add_child(_trail)
+	_hud.add_child(_bar)
+	_hp_text = UI.place(UI.label("", 22, Color.WHITE, false, 8), Rect2(0, -2, BAR.x, BAR.y), _hud)
+	UI.place(UI.label(title, 23, UI.PAPER, true), Rect2(0, 34, BAR.x, 32), _hud)
 	_block = Control.new()
-	hud.add_child(_block)
-	_block.position = Vector2(-34, -16)
-	_block.pivot_offset = Vector2(31, 31)
-	UI.picture("res://assets/icons/block.svg", Rect2(0, 0, 62, 62), _block)
-	_block_text = UI.place(UI.label("", 26, Color.WHITE, true, 10), Rect2(0, -2, 62, 62), _block)
+	_hud.add_child(_block)
+	_block.position = Vector2(-40, -18)
+	_block.pivot_offset = Vector2(33, 33)
+	UI.picture("res://assets/icons/block.svg", Rect2(0, 0, 66, 66), _block)
+	_block_text = UI.place(UI.label("", 27, Color.WHITE, true, 10), Rect2(0, -2, 66, 66), _block)
 	_block.visible = false
-	hud.add_child(_statuses)
-	_statuses.position = Vector2(0, 70)
+	_hud.add_child(_statuses)
+	_statuses.position = Vector2(0, 74)
 	_statuses.size = Vector2(BAR.x, 46)
 	_statuses.alignment = BoxContainer.ALIGNMENT_CENTER
 	_statuses.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_process(0.0)
 
 
-func _process(delta: float) -> void:
-	_breath += delta * 2.2
-	_squash = _squash.lerp(Vector2.ONE, 1.0 - exp(-delta * 12.0))
-	if not _dead:
-		body.scale = _squash * Vector2(1.0 - sin(_breath) * 0.008, 1.0 + sin(_breath) * 0.018)
-	_follow()
+func _process(_delta: float) -> void:
+	var at := pinned
+	if pinned == Vector2.ZERO:
+		at = office.on_screen(actor.home) + Vector2(0, 26)
+		at = at.clamp(Vector2(190, 200), Vector2(1730, 700))
+	_hud.position = at - Vector2(BAR.x / 2, 0)
 
 
 func _exit_tree() -> void:
 	if is_instance_valid(actor):
 		actor.queue_free()
-
-
-func _follow() -> void:
-	position = office.on_screen(actor.global_position)
-	actor.body.position.x = body.position.x * Actor.METERS_PER_PIXEL
-	actor.body.rotation.z = -body.rotation
-	actor.body.scale = Vector3(body.scale.x, body.scale.y, 1.0)
-	actor.material.set_shader_parameter("flash", _flash_amount)
-	actor.material.set_shader_parameter("tint", _flash_tint)
-	actor.set_fade(body.modulate.a)
-	actor.contact.position.x = actor.body.position.x
 
 
 func set_state(now: Dictionary, instant := false) -> void:
@@ -130,54 +107,10 @@ func _rebuild_statuses(before: Dictionary) -> void:
 			chip.create_tween().tween_property(chip, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
-## 몸을 뒤로 뺐다가 앞으로 내지르는 동작. 닿는 순간까지 기다린다.
-func lunge() -> void:
-	_restart_move()
-	_move.tween_property(body, "position:x", -26.0 * facing, 0.07).set_ease(Tween.EASE_OUT)
-	_move.tween_property(body, "position:x", 120.0 * facing, 0.07).set_ease(Tween.EASE_IN)
-	_move.tween_property(body, "position:x", 0.0, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	await get_tree().create_timer(0.14).timeout
-
-
-func hit(strength: float, tint := Color.WHITE) -> void:
-	_flash(tint, 0.9)
-	_squash = Vector2(1.0 + 0.16 * strength, 1.0 - 0.14 * strength)
-	_restart_move()
-	body.position.x = -50.0 * strength * facing
-	body.rotation = -0.09 * strength * facing
-	_move.set_parallel()
-	_move.tween_property(body, "position:x", 0.0, 0.4).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
-	_move.tween_property(body, "rotation", 0.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-
-
-func cast(tint: Color) -> void:
-	_flash(tint, 0.55)
-	_squash = Vector2(0.93, 1.1)
-
-
-func die() -> void:
-	_dead = true
-	_restart_move()
-	_flash(Color.WHITE, 1.0)
-	_move.set_parallel()
-	_move.tween_property(body, "rotation", -0.5 * facing, 0.7).set_ease(Tween.EASE_IN)
-	_move.tween_property(body, "scale", Vector2(0.75, 0.75), 0.7)
-	_move.tween_property(body, "modulate:a", 0.0, 0.7).set_ease(Tween.EASE_IN)
-
-
+## 화면에서 본 가슴 위치. 숫자와 효과를 여기에 띄운다.
 func center() -> Vector2:
-	return position + Vector2(0, -height * 0.5)
+	return office.on_screen(actor.chest())
 
 
-func _flash(tint: Color, amount: float) -> void:
-	_flash_tint = tint
-	_flash_amount = amount
-	create_tween().tween_property(self, "_flash_amount", 0.0, 0.22)
-
-
-func _restart_move() -> void:
-	if _move:
-		_move.kill()
-	body.position = Vector2.ZERO
-	body.rotation = 0.0
-	_move = create_tween()
+func head() -> Vector2:
+	return office.on_screen(actor.top())

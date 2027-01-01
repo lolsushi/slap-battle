@@ -41,6 +41,9 @@ var _hovered: CardView
 var _shake := 0.0
 var _clock := 0.0
 var _plays := 0
+var _title := ""
+var _attack := {}        # 지금 진행 중인 공격: motion, item, count, who
+var _hud_parts: Array[CanvasItem] = []
 
 
 func setup(new_battle: Battle, enemy_title: String) -> void:
@@ -48,20 +51,20 @@ func setup(new_battle: Battle, enemy_title: String) -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_stage)
-	_hero.setup("hero", GameData.run.hero.name, 1.0, office, Office.HERO_AT)
-	_enemy.setup(battle.enemy_def.art, enemy_title, -1.0, office, Office.ENEMY_AT)
+	_hero.setup("hero", GameData.run.hero.name, office, Office.HERO_AT, Office.ENEMY_AT)
+	_hero.pinned = Vector2(330, 690)
+	_enemy.setup(battle.enemy_def.art, enemy_title, office, Office.ENEMY_AT, Office.HERO_AT)
+	_title = enemy_title
 	_stage.add_child(_hero)
 	_stage.add_child(_enemy)
 	_stage.add_child(_effects)
-	_enemy.add_child(_intent)
+	add_child(_intent)
 	_intent.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build_hud()
 	_hero.set_state(battle.hero, true)
 	_enemy.set_state(battle.enemy, true)
 	_energy.text = "0/%d" % int(GameData.run.hero.energy)
-	_enemy.body.position.x = 500
-	create_tween().tween_property(_enemy.body, "position:x", 0.0, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_take()
+	_intro()
 
 
 func _build_hud() -> void:
@@ -218,9 +221,8 @@ func _process(delta: float) -> void:
 	_clock += delta
 	_shake = maxf(0.0, _shake - delta * 60.0)
 	office.shake = _shake
-	office.lean = 0.7 if held and _is_attack(held) else (-0.5 if not _my_turn and battle.outcome == "" else 0.0)
-	# 키가 큰 적이라도 화면 위쪽 줄에 가리지 않게 한다.
-	_intent.position = Vector2(0, maxf(-_enemy.height - 50, 152 - _enemy.position.y) + sin(_clock * 2.5) * 6)
+	_intent.position = (_enemy.head() + Vector2(0, -64 + sin(_clock * 2.5) * 6)).clamp(Vector2(240, 158), Vector2(1680, 600))
+	office.shake = _shake
 
 	var over := _card_at(_mouse) if can_act() and held == null else null
 	if over != _hovered:
@@ -295,8 +297,15 @@ func _show(e: Dictionary) -> void:
 	match e.type:
 		"play":
 			Sfx.play("play")
-			if e.type_of_card == "attack":
-				await _hero.lunge()
+			var def: Dictionary = GameData.cards[e.card.id]
+			if def.type == "attack":
+				_attack = {"who": "hero", "motion": def.motion, "item": def.get("item", ""), "count": 0}
+			elif def.effects.any(func(x): return x.do == "block"):
+				_hero.actor.guard()
+		"piles":
+			_counts(e)
+			await _finish_attack()
+			_sync(e)
 		"turn":
 			_sync(e)
 			_set_intent()
@@ -331,14 +340,18 @@ func _show(e: Dictionary) -> void:
 			await _wait(0.65)
 			_sync(e)
 			_intent.visible = false
-			_say(e.say)
-			await _wait(0.45)
+			_attack = {"who": "enemy", "motion": e.move.get("motion", "dash"), "item": e.move.get("item", ""), "count": 0}
+			if battle.outcome != "win" or e.enemy.stare == 0:
+				office.shot("enemy_face", false, 7.0)
+				_enemy.actor.speak(0.95)
+				_say(e.say)
+				await _wait(1.0)
 		"hurt":
 			await _show_hurt(e)
 		"block":
 			_sync(e)
-			_side(e.who).cast(UI.BLUE)
-			_burst(_side(e.who).center(), UI.BLUE, 14, 220)
+			_side(e.who).actor.guard()
+			office.burst(_side(e.who).actor.chest(), UI.BLUE, 16, 3.0)
 			Sfx.play("block")
 			await _wait(0.16 if e.who == "hero" else 0.4)
 		"status":
@@ -350,12 +363,19 @@ func _show(e: Dictionary) -> void:
 		"rage":
 			Sfx.play("roar", 0.0, 2.0)
 			_shake = 26.0
-			_enemy.cast(UI.RED)
+			office.shot("enemy_intro", true)
+			_enemy.actor.feel("angry")
+			_enemy.actor.cheer(1.0)
+			_enemy.actor.feel("angry")
+			office.burst(_enemy.actor.chest(), UI.RED, 40, 6.0)
 			_banner(battle.enemy_def.rage_say, UI.RED)
 			await _wait(1.0)
 		"end":
 			_sync(e)
 			await _show_end(e)
+		"intent":
+			await _finish_attack()
+			_sync(e)
 		_:
 			_sync(e)
 			_counts(e)
@@ -364,39 +384,71 @@ func _show(e: Dictionary) -> void:
 func _show_hurt(e: Dictionary) -> void:
 	var target := _side(e.who)
 	var total: int = e.n + e.blocked
-	if e.who == "hero" and e.kind == "hit":
-		await _enemy.lunge()
 	var strength := clampf(total / 16.0, 0.35, 1.5)
+	var from_card: bool = e.kind == "hit" or (not _attack.is_empty() and _attack.who == "hero" and _attack.motion == "stare")
+	if from_card:
+		await _deliver(target)
 	if e.kind == "stare":
-		target.hit(strength * 0.5, UI.PURPLE)
-		_burst(target.center(), UI.PURPLE, 26, 320, -500)
+		target.actor.hit(strength * 0.6, UI.PURPLE)
+		office.burst(target.actor.chest(), UI.PURPLE, 26, 4.0)
 		Sfx.play("stare")
 	elif e.n == 0:
-		target.hit(0.15, UI.BLUE)
-		_burst(target.center(), UI.BLUE, 16, 380)
+		target.actor.guard()
+		office.burst(target.actor.chest(), UI.BLUE, 18, 4.5)
 		Sfx.play("block")
 	else:
-		target.hit(strength)
+		target.actor.hit(strength)
 		_slash(target)
-		_burst(target.center(), UI.GOLD if e.who == "enemy" else UI.RED, int(12 + 20 * strength), 520)
+		office.burst(target.actor.chest(), UI.GOLD if e.who == "enemy" else UI.RED, int(10 + 16 * strength), 5.0 + 2.0 * strength)
+		if e.who == "enemy" and target.actor.art == "papers" or total >= 9:
+			office.burst(target.actor.chest(), Color("fbfaf4"), int(8 + 14 * strength), 4.5, true)
 		Sfx.play("heavy" if total >= 12 else ("hit" if e.who == "enemy" else "hurt"))
 	_sync(e)
 	if e.n > 0:
 		_shake = maxf(_shake, 7.0 + 16.0 * strength)
-		office.punch(1.2 + 2.2 * strength)
-		_pop_text(str(e.n), target.center() + Vector2(randf_range(-60, 60), -50), UI.PURPLE if e.kind == "stare" else Color.WHITE, int(74 + 46 * strength))
-		await _freeze(0.04 + 0.05 * strength)
+		office.punch(1.5 + 2.6 * strength)
+		_pop_text(str(e.n), target.center() + Vector2(randf_range(-60, 60), -80), UI.PURPLE.lightened(0.3) if e.kind == "stare" else Color.WHITE, int(84 + 56 * strength))
+		await _freeze(0.045 + 0.055 * strength)
 	else:
-		_pop_text("막음!" if total > 0 else "0", target.center() + Vector2(0, -50), UI.BLUE, 60)
-	await _wait(0.13 if e.who == "enemy" else 0.22)
+		_pop_text("막음!" if total > 0 else "0", target.center() + Vector2(0, -80), UI.BLUE, 66)
+	await _wait(0.13 if e.who == "enemy" else 0.2)
+
+
+## 공격하는 쪽이 다가가거나 던져서, 닿는 순간까지 기다린다.
+func _deliver(target: FighterView) -> void:
+	var me := _hero if target == _enemy else _enemy
+	if _attack.is_empty():
+		_attack = {"who": "hero" if me == _hero else "enemy", "motion": "dash", "item": "", "count": 0}
+	if _attack.count == 0:
+		var near: bool = _attack.motion in ["dash", "slam"]
+		if me == _hero:
+			office.shot("clash_enemy" if near else "enemy_hit", false, 6.5)
+		else:
+			office.shot("clash_hero" if near else "hero_hit", not near, 6.5)
+		await me.actor.approach(_attack.motion, target.actor)
+	await me.actor.swing(_attack.motion, _attack.count, target.actor, _attack.item)
+	_attack.count += 1
+
+
+func _finish_attack() -> void:
+	if _attack.is_empty():
+		return
+	var me := _hero if _attack.who == "hero" else _enemy
+	var moved: bool = _attack.count > 0
+	_attack = {}
+	if moved and battle.outcome == "":
+		office.shot("base", false, 4.5)
+		await me.actor.retreat()
+	elif battle.outcome == "":
+		office.shot("base", false, 4.5)
 
 
 func _show_status(e: Dictionary) -> void:
 	_sync(e)
 	var target := _side(e.who)
 	var color: Color = {"stare": UI.PURPLE, "mark": UI.RED, "weak": Color("6f93ab"), "power": UI.GOLD}[e.kind]
-	target.cast(color)
-	_burst(target.center(), color, 16, 260, -300)
+	target.actor.react(e.kind == "power")
+	office.burst(target.actor.chest(), color, 16, 3.2)
 	Sfx.play("stare" if e.kind == "stare" else ("buff" if e.kind == "power" else "debuff"))
 	_pop_text("%s +%d" % [UI.STATUS[e.kind][0], e.n], target.center() + Vector2(0, -120), color, 46)
 	_set_intent()
@@ -412,19 +464,26 @@ func _show_end(e: Dictionary) -> void:
 	Engine.time_scale = 0.35
 	_shake = 30.0
 	office.punch(6.0)
-	loser.die()
-	_burst(loser.center(), UI.GOLD, 70, 700)
+	var winner := _hero if loser == _enemy else _enemy
+	loser.actor.die()
+	office.burst(loser.actor.chest(), UI.GOLD, 46, 7.5)
+	office.burst(loser.actor.chest(), Color("fbfaf4"), 40, 6.5, true)
 	await get_tree().create_timer(0.55, true, false, true).timeout
 	Engine.time_scale = 1.0
 	Sfx.play("win" if e.outcome == "win" else "lose", 0.0)
-	await _wait(0.9)
+	_hide_hud()
+	office.shot("win" if winner == _hero else "lose", true)
+	winner.actor.position = winner.actor.home
+	winner.actor.rotation.y = atan2(1.9, 3.3) if winner == _hero else winner.actor.home_yaw
+	winner.actor.cheer(3.0)
+	winner.actor.look_at_point = office.camera.global_position
+	await _wait(1.5)
 	finished.emit(e.outcome)
 
 
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
 	office.shake = 0.0
-	office.lean = 0.0
 
 
 func _sync(e: Dictionary) -> void:
@@ -545,7 +604,7 @@ func _pulse(node: Control) -> void:
 
 func _banner(text: String, color: Color) -> void:
 	var l := UI.label(text, 92, color, true, 24)
-	UI.place(l, Rect2(360, 330, 1200, 140), self)
+	UI.place(l, Rect2(360, 190, 1200, 140), self)
 	l.pivot_offset = l.size / 2
 	l.scale = Vector2(1.6, 1.6)
 	l.modulate.a = 0.0
@@ -583,49 +642,52 @@ func _slash(target: FighterView) -> void:
 	t.tween_callback(s.queue_free)
 
 
-func _burst(at: Vector2, color: Color, amount: int, speed: float, lift := 900.0) -> void:
-	var p := CPUParticles2D.new()
-	p.texture = load("res://assets/art/dot.svg")
-	p.position = at
-	p.one_shot = true
-	p.explosiveness = 0.95
-	p.amount = amount
-	p.lifetime = 0.6
-	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
-	p.emission_sphere_radius = 50
-	p.direction = Vector2(0, -1)
-	p.spread = 180
-	p.initial_velocity_min = speed * 0.4
-	p.initial_velocity_max = speed
-	p.gravity = Vector2(0, lift)
-	p.scale_amount_min = 0.25
-	p.scale_amount_max = 0.8
-	p.color = color
-	var fade := Gradient.new()
-	fade.set_color(0, Color.WHITE)
-	fade.set_color(1, Color(1, 1, 1, 0))
-	p.color_ramp = fade
-	_effects.add_child(p)
-	p.emitting = true
-	p.finished.connect(p.queue_free)
-
-
-
-## 적이 행동하면서 하는 말.
+## 적이 행동하면서 하는 말. 카메라가 움직여도 머리 옆을 따라다닌다.
 func _say(text: String) -> void:
-	var l := UI.label(text, 38, UI.INK, true)
-	var width := UI.title_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x + 60
-	var bubble := UI.panel(Rect2(-width - 90, -_enemy.height * 0.8 - 50, width, 84), UI.box(Color.WHITE, 30, UI.INK, 5))
+	var width := UI.title_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x + 80
+	var bubble := UI.panel(Rect2(0, 0, width, 100), UI.box(Color.WHITE, 36, UI.INK, 6))
 	var tail := Polygon2D.new()
-	tail.polygon = PackedVector2Array([Vector2(width - 6, 30), Vector2(width + 34, 62), Vector2(width - 6, 62)])
+	tail.polygon = PackedVector2Array([Vector2(width - 8, 40), Vector2(width + 44, 84), Vector2(width - 8, 76)])
 	tail.color = UI.INK
 	bubble.add_child(tail)
-	UI.place(l, Rect2(0, 4, width, 80), bubble)
-	_enemy.add_child(bubble)
-	bubble.pivot_offset = Vector2(width, 70)
-	bubble.scale = Vector2.ZERO
+	UI.place(UI.label(text, 46, UI.INK, true), Rect2(0, 5, width, 94), bubble)
+	add_child(bubble)
+	bubble.pivot_offset = Vector2(width, 80)
 	var t := bubble.create_tween()
-	t.tween_property(bubble, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	t.tween_interval(1.1)
-	t.tween_property(bubble, "modulate:a", 0.0, 0.2)
+	t.tween_method(func(k: float):
+		bubble.position = (_enemy.head() + Vector2(-width - 190, 40)).clamp(Vector2(40, 90), Vector2(1900 - width, 700))
+		bubble.scale = Vector2.ONE * minf(1.0, k * 7.0) * (1.0 + 0.12 * maxf(0.0, sin(minf(k * 9.0, PI))))
+		bubble.modulate.a = clampf((1.0 - k) * 9.0, 0.0, 1.0), 0.0, 1.0, 1.25)
 	t.tween_callback(bubble.queue_free)
+	Sfx.play("ding", 0.1, -8.0)
+
+
+## 전투 시작: 적을 가까이서 보여 준 뒤 내 등 뒤로 돌아온다.
+func _intro() -> void:
+	_hud_parts.assign(get_children().filter(func(c): return c is CanvasItem and c != _effects))
+	for part in _hud_parts:
+		part.modulate.a = 0.0
+	office.shot("enemy_intro", true)
+	_enemy.actor.speak(1.1)
+	if battle.enemy_def.get("boss", false):
+		Sfx.play("roar", 0.0, -4.0)
+	var plate := UI.panel(Rect2(0, 720, 1920, 170), UI.box(Color("16202be0"), 0))
+	add_child(plate)
+	UI.place(UI.label(_title, 104, UI.GOLD, true), Rect2(0, 8, 1920, 150), plate)
+	plate.scale.y = 0.0
+	plate.pivot_offset = Vector2(960, 85)
+	plate.create_tween().tween_property(plate, "scale:y", 1.0, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await _wait(1.55)
+	var out := plate.create_tween()
+	out.tween_property(plate, "modulate:a", 0.0, 0.2)
+	out.tween_callback(plate.queue_free)
+	office.shot("base", false, 3.6)
+	await _wait(0.55)
+	for part in _hud_parts:
+		part.create_tween().tween_property(part, "modulate:a", 1.0, 0.25)
+	_take()
+
+
+func _hide_hud() -> void:
+	for part in _hud_parts:
+		part.create_tween().tween_property(part, "modulate:a", 0.0, 0.2)

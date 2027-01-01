@@ -1,30 +1,38 @@
 {
   "messenger": {
-    "name": "메신저 알림", "hp": 36, "art": "messenger",
+    "name": "메신저 알림",
+    "hp": 36,
+    "art": "messenger",
     "moves": {
-      "ask":   {"say": "바쁘세요?", "effects": [{"do": "damage", "n": 8}]},
-      "check": {"say": "확인 부탁드려요~", "effects": [{"do": "block", "n": 6}, {"do": "damage", "n": 5}]},
-      "spam":  {"say": "띵! 띵! 띵!", "effects": [{"do": "damage", "n": 4, "times": 3}]}
+      "ask": {"say": "바쁘세요?", "effects": [{"do": "damage", "n": 8}], "motion": "dash"},
+      "check": {"say": "확인 부탁드려요~", "effects": [{"do": "block", "n": 6}, {"do": "damage", "n": 5}], "motion": "throw", "item": "envelope"},
+      "spam": {"say": "띵! 띵! 띵!", "effects": [{"do": "damage", "n": 4, "times": 3}], "motion": "throw", "item": "noti"}
     },
     "pattern": ["ask", "check", "spam"]
   },
   "papers": {
-    "name": "야근 서류탑", "hp": 48, "art": "papers",
+    "name": "야근 서류탑",
+    "hp": 48,
+    "art": "papers",
     "moves": {
-      "today": {"say": "이것도 오늘까지", "effects": [{"do": "weak", "n": 2}, {"do": "damage", "n": 5}]},
-      "drop":  {"say": "서류 산사태", "effects": [{"do": "damage", "n": 13}]},
+      "today": {"say": "이것도 오늘까지", "effects": [{"do": "weak", "n": 2}, {"do": "damage", "n": 5}], "motion": "throw", "item": "folder"},
+      "drop": {"say": "서류 산사태", "effects": [{"do": "damage", "n": 13}], "motion": "slam"},
       "stack": {"say": "한 부 더 출력 중", "effects": [{"do": "block", "n": 10}, {"do": "power", "n": 2}]}
     },
     "pattern": ["today", "drop", "stack", "drop"]
   },
   "boss": {
-    "name": "퇴근 5분 전 팀장님", "hp": 130, "art": "boss", "boss": true, "rage_say": "팀장님이 폭발했다!",
+    "name": "퇴근 5분 전 팀장님",
+    "hp": 130,
+    "art": "boss",
+    "boss": true,
+    "rage_say": "팀장님이 폭발했다!",
     "moves": {
-      "minute": {"say": "잠깐 시간 돼?", "effects": [{"do": "damage", "n": 11}]},
-      "story":  {"say": "나 때는 말이야", "effects": [{"do": "weak", "n": 2}, {"do": "block", "n": 10}]},
-      "tasks":  {"say": "이거랑 이거랑 이거", "effects": [{"do": "damage", "n": 5, "times": 3}]},
+      "minute": {"say": "잠깐 시간 돼?", "effects": [{"do": "damage", "n": 11}], "motion": "dash"},
+      "story": {"say": "나 때는 말이야", "effects": [{"do": "weak", "n": 2}, {"do": "block", "n": 10}]},
+      "tasks": {"say": "이거랑 이거랑 이거", "effects": [{"do": "damage", "n": 5, "times": 3}], "motion": "throw", "item": "folder"},
       "coffee": {"say": "커피 한잔하고 하자", "effects": [{"do": "block", "n": 14}, {"do": "power", "n": 2}]},
-      "meeting":{"say": "긴급 회의 소집!", "effects": [{"do": "damage", "n": 20}]}
+      "meeting": {"say": "긴급 회의 소집!", "effects": [{"do": "damage", "n": 20}], "motion": "slam"}
     },
     "pattern": ["minute", "story", "tasks", "coffee"],
     "rage_at": 0.5,

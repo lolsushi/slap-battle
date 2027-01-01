@@ -36,7 +36,7 @@ func _check_rules() -> void:
 		check(not Battle.describe(id).contains("{"), id + " 설명 완성")
 		var total := b.hand.size() + b.draw_pile.size() + b.discard.size() + b.gone.size()
 		check(total == 7, id + " 사용 뒤 카드 수 보존")
-		check(ResourceLoader.exists("res://assets/icons/card_%s.svg" % id), id + " 그림 있음")
+		check(ResourceLoader.exists("res://assets/cards/%s.png" % id), id + " 그림 있음")
 
 	var b := _fresh(["strike", "strike", "strike", "strike", "strike", "strike"])
 	check(b.hand.size() == 5 and b.energy == 3, "시작은 카드 5장, 커피 3")

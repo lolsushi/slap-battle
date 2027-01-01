@@ -18,6 +18,7 @@ var discard: Array = []
 var gone: Array = []
 var intent: Array = []
 var intent_say := ""
+var intent_move := {}
 var outcome := ""  # "", "win", "lose"
 var events: Array = []
 
@@ -137,7 +138,7 @@ func _start_hero_turn() -> void:
 
 func _enemy_turn() -> void:
 	enemy.block = 0
-	_emit("enemy_turn", {"say": intent_say})
+	_emit("enemy_turn", {"say": intent_say, "move": intent_move})
 	if enemy.stare > 0:
 		var stare: int = enemy.stare
 		enemy.stare -= 1
@@ -168,6 +169,7 @@ func _choose_intent() -> void:
 	var move: Dictionary = enemy_def.moves[pattern[_step % pattern.size()]]
 	intent = move.effects
 	intent_say = move.say
+	intent_move = move
 	_step += 1
 
 
