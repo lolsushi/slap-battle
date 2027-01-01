@@ -1,0 +1,17 @@
+{
+  "strike": {"name": "단호한 거절", "cost": 1, "type": "attack", "text": "피해 {0}", "effects": [{"do": "damage", "n": 6}], "motion": "dash"},
+  "guard": {"name": "못 들은 척", "cost": 1, "type": "skill", "text": "방어 {0}", "effects": [{"do": "block", "n": 5}]},
+  "spark": {"name": "깊은 한숨", "cost": 1, "type": "attack", "text": "피해 {0}\n눈치 {1}", "effects": [{"do": "damage", "n": 3}, {"do": "stare", "n": 3}], "motion": "breath"},
+  "smash": {"name": "업무분장표", "cost": 2, "type": "attack", "reward": true, "text": "피해 {0}\n당황 {1}", "effects": [{"do": "damage", "n": 12}, {"do": "mark", "n": 2}], "motion": "slam"},
+  "twin": {"name": "네, 네!", "cost": 1, "type": "attack", "reward": true, "text": "피해 {0}\n2번 반복", "effects": [{"do": "damage", "n": 4, "times": 2}], "motion": "dash"},
+  "barrage": {"name": "메일 폭탄", "cost": 3, "type": "attack", "reward": true, "text": "피해 {0}\n4번 반복", "effects": [{"do": "damage", "n": 6, "times": 4}], "motion": "throw", "item": "envelope"},
+  "counter": {"name": "그쪽 업무인데요", "cost": 1, "type": "attack", "reward": true, "text": "방어 {0}\n지금 방어의 절반만큼\n피해", "effects": [{"do": "block", "n": 4}, {"do": "block_strike", "n": 50}], "motion": "throw", "item": "folder"},
+  "burst": {"name": "갑분싸", "cost": 1, "type": "attack", "reward": true, "text": "적의 눈치를 모두 없애고\n눈치의 {0}배 피해", "effects": [{"do": "stare_burst", "n": 2}], "motion": "stare"},
+  "wall": {"name": "이어폰 끼기", "cost": 2, "type": "skill", "reward": true, "text": "방어 {0}", "effects": [{"do": "block", "n": 13}]},
+  "breath": {"name": "탕비실 다녀오기", "cost": 1, "type": "skill", "reward": true, "text": "방어 {0}\n카드 {1}장 뽑기", "effects": [{"do": "block", "n": 3}, {"do": "draw", "n": 2}]},
+  "clock": {"name": "시계 쳐다보기", "cost": 1, "type": "skill", "reward": true, "text": "눈치 {0}", "effects": [{"do": "stare", "n": 6}]},
+  "pack": {"name": "가방 싸기", "cost": 1, "type": "skill", "reward": true, "gone": true, "text": "적의 눈치를 {0}배로\n이번 전투에서 사라짐", "effects": [{"do": "stare_multiply", "n": 2}]},
+  "yawn": {"name": "하품 옮기기", "cost": 0, "type": "skill", "reward": true, "text": "피곤 {0}\n카드 {1}장 뽑기", "effects": [{"do": "weak", "n": 1}, {"do": "draw", "n": 1}]},
+  "resolve": {"name": "칼퇴 다짐", "cost": 1, "type": "skill", "reward": true, "gone": true, "text": "기세 {0}\n이번 전투에서 사라짐", "effects": [{"do": "power", "n": 2}]},
+  "mix": {"name": "숨겨둔 믹스커피", "cost": 0, "type": "skill", "reward": true, "gone": true, "text": "커피 {0} 얻기\n카드 {1}장 뽑기\n이번 전투에서 사라짐", "effects": [{"do": "energy", "n": 1}, {"do": "draw", "n": 1}]}
+}

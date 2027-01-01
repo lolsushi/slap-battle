@@ -1,0 +1,11 @@
+{
+  "hero": {"name": "김대리", "hp": 60, "energy": 3, "draw": 5, "heal_after_win": 10},
+  "starter_deck": ["strike", "strike", "strike", "strike", "guard", "guard", "guard", "guard", "spark", "spark"],
+  "battles": [
+    {"enemy": "messenger", "clock": "오후 5:35"},
+    {"enemy": "papers", "clock": "오후 5:40"},
+    {"enemy": "messenger", "clock": "오후 5:45", "title": "독촉하는 ", "hp_rate": 1.5, "damage_plus": 2},
+    {"enemy": "papers", "clock": "오후 5:50", "title": "마감 임박 ", "hp_rate": 1.35, "damage_plus": 2},
+    {"enemy": "boss", "clock": "오후 5:55"}
+  ]
+}
