@@ -424,7 +424,7 @@ func _deliver(target: FighterView) -> void:
 		if me == _hero:
 			office.shot("clash_enemy" if near else "enemy_hit", false, 6.5)
 		else:
-			office.shot("clash_hero" if near else "hero_hit", not near, 6.5)
+			office.shot("clash_hero" if near else "hero_hit", true, 6.5)  # 달려오는 적이 카메라를 가리지 않게 끊어 넘긴다
 		await me.actor.approach(_attack.motion, target.actor)
 	await me.actor.swing(_attack.motion, _attack.count, target.actor, _attack.item)
 	_attack.count += 1
