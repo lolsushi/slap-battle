@@ -1,4 +1,4 @@
-"""임시 그림(SVG)을 만드는 스크립트. 진짜 그림이 생기면 assets의 파일을 바꾸면 된다."""
+"""캐릭터와 카드 그림(SVG)을 만드는 스크립트. 캐릭터를 바꾼 뒤에는 render_actors.gd와 make_normals.py도 실행해야 한다. 진짜 그림이 생기면 assets의 파일을 바꾸면 된다."""
 import math, os
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets")
 
@@ -79,27 +79,7 @@ save("art/boss.svg", 560, 510, "".join([
   pa("M226 206 C250 196 312 196 336 206 C332 238 308 242 281 242 C254 242 230 238 226 206 Z", "#5a2430", 6), pa("M238 206 C262 200 300 200 324 206 L320 216 H242 Z", "#ffffff", 4),
   ln("M350 84 l16 -4 M352 84 l-3 15 M366 68 l4 -14", "#d9413b", 6) ]), lin("face", (0, "#f5a98a"), (1, "#f0b48c")))
 
-# ---------- 배경: 해가 남아 있는 오후의 사무실 ----------
-city = "".join(re(x, 470 - h, w, h + 40, 3, c, 0) for x, w, h, c in [(250,90,120,"#8fb6d6"),(330,120,210,"#a5c6e0"),(440,80,150,"#8fb6d6"),(520,130,250,"#9cc0dc"),(660,90,130,"#8fb6d6"),(760,110,190,"#a5c6e0"),(880,90,280,"#8fb6d6"),(980,140,170,"#9cc0dc"),(1120,90,230,"#a5c6e0"),(1215,120,140,"#8fb6d6"),(1340,100,220,"#9cc0dc"),(1450,120,160,"#a5c6e0"),(1570,110,120,"#8fb6d6")])
-wins = "".join(re(x, y, 12, 16, 2, "#d5e8f5", 0) for x in range(345, 440, 26) for y in range(280, 440, 34)) + "".join(re(x, y, 14, 18, 2, "#d5e8f5", 0) for x in range(534, 640, 30) for y in range(240, 440, 38)) + "".join(re(x, y, 12, 18, 2, "#d5e8f5", 0) for x in range(892, 960, 24) for y in range(210, 440, 38)) + "".join(re(x, y, 12, 16, 2, "#d5e8f5", 0) for x in range(1352, 1430, 26) for y in range(270, 440, 34))
-def cloud(x, y, s): return f'<g transform="translate({x} {y}) scale({s})" fill="#ffffff" opacity="0.9"><circle cx="0" cy="0" r="34"/><circle cx="42" cy="-16" r="44"/><circle cx="92" cy="0" r="34"/><rect x="0" y="-2" width="92" height="36"/></g>'
-def desk(x, flip=1): return f'<g transform="translate({x} 560) scale({flip} 1)">' + re(-150, 60, 300, 20, 6, "#c99b6b", 0) + re(-136, 80, 16, 60, 0, "#a87d52", 0) + re(120, 80, 16, 60, 0, "#a87d52", 0) + re(-60, -40, 120, 78, 8, "#53657a", 0) + re(-52, -32, 104, 60, 4, "#bfe3ee", 0) + re(-10, 38, 20, 22, 0, "#53657a", 0) + re(-118, 26, 44, 34, 3, "#ffffff", 0) + re(-112, 16, 44, 12, 3, "#e3ebf1", 0) + re(84, 34, 26, 26, 5, "#3fb8a5", 0) + "</g>"
-ticks = "".join(f'<path d="M{1785+math.sin(a)*58:.0f} {190-math.cos(a)*58:.0f} L{1785+math.sin(a)*66:.0f} {190-math.cos(a)*66:.0f}" stroke="{INK}" stroke-width="5"/>' for a in [i*math.pi/6 for i in range(12)])
-tiles = "".join(f'<path d="M{960+(i-12)*85} 690 L{960+(i-12)*230} 1080" stroke="#c3cdd3" stroke-width="3"/>' for i in range(25)) + "".join(f'<path d="M0 {y} H1920" stroke="#c3cdd3" stroke-width="3"/>' for y in (735, 800, 895, 1020))
-save("art/background.svg", 1920, 1080, "".join([
-  '<rect width="1920" height="1080" fill="#f4ead8"/><rect width="1920" height="64" fill="#e6d9c2"/>',
-  '<rect x="220" y="90" width="1480" height="420" fill="url(#sky)"/>', ci(1290, 330, 62, "#fff2b8", 0), cloud(360, 180, 1.1), cloud(1010, 160, .8), cloud(1480, 220, .9), city, wins,
-  '<rect x="220" y="490" width="1480" height="24" fill="#ffffff"/>',
-  "".join(f'<rect x="{x}" y="90" width="16" height="410" fill="#ffffff"/>' for x in (212, 584, 952, 1320, 1692)), '<rect x="212" y="80" width="1496" height="16" fill="#ffffff"/>',
-  '<path d="M600 690 L760 510 H940 L900 690 Z M1000 690 L980 510 H1290 L1420 690 Z" fill="#fff8d8" opacity="0.45"/>',
-  ci(1785, 190, 84, "#3fb8a5", 0), ci(1785, 190, 72, "#ffffff", 0), ticks, ln("M1785 190 L1787 226", INK, 9), ln("M1785 190 L1763 144", INK, 6), ci(1785, 190, 7, "#f0433f", 0),
-  re(40, 150, 140, 170, 6, "#c99b6b", 0), re(50, 160, 120, 150, 3, "#e8c79a", 0), re(62, 174, 44, 44, 2, "#ffe04a", 0), re(116, 180, 42, 42, 2, "#ff9f9a", 0), re(70, 236, 42, 42, 2, "#9fe0d2", 0), re(122, 240, 36, 50, 2, "#ffffff", 0),
-  '<rect y="640" width="1920" height="50" fill="#d9cbb1"/>', desk(190), desk(860), desk(1130, -1), desk(1740, -1),
-  '<rect y="690" width="1920" height="390" fill="url(#floor)"/>', tiles, '<rect y="690" width="1920" height="6" fill="#aebac2"/>',
-  f'<path d="M1822 690 l10 -70 h56 l10 70 Z" fill="#e8734a"/><path d="M1860 622 C1800 590 1806 520 1820 500 C1850 530 1862 570 1860 622 C1862 560 1880 520 1910 510 C1916 560 1900 600 1860 622 C1850 560 1850 500 1866 470 C1884 510 1880 570 1860 622" fill="#4fa868"/>']),
-  lin("sky", (0, "#7cc7f0"), (.65, "#c9e9f5"), (1, "#ffe6b8")) + lin("floor", (0, "#dfe6ea"), (1, "#b9c6ce")))
-
-save("art/shadow.svg", 256, 64, '<ellipse cx="128" cy="32" rx="124" ry="28" fill="#1f2d3a" opacity="0.25"/>')
+# ---------- 연출용 ----------
 save("art/dot.svg", 32, 32, '<circle cx="16" cy="16" r="15" fill="#ffffff"/>')
 pow_ = " ".join(f'{"M" if i == 0 else "L"}{210+math.cos(i*math.pi/12)*(200 if i%2==0 else 112)*(1 if i%4 else .86):.0f} {210+math.sin(i*math.pi/12)*(200 if i%2==0 else 112)*(1 if i%4 else .86):.0f}' for i in range(24)) + " Z"
 save("art/pow.svg", 420, 420, pa(pow_, "#ffffff", 9))

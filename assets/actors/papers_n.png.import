@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dswhmyl3d3tpk"
-path="res://.godot/imported/shadow.svg-8ad4b11f5760834b539e86a89da8c497.ctex"
+uid="uid://d3omjyjyxl2nu"
+path="res://.godot/imported/papers_n.png-7966694cf75e8a6e2c9c5a3d80af7d3d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/shadow.svg"
-dest_files=["res://.godot/imported/shadow.svg-8ad4b11f5760834b539e86a89da8c497.ctex"]
+source_file="res://assets/actors/papers_n.png"
+dest_files=["res://.godot/imported/papers_n.png-7966694cf75e8a6e2c9c5a3d80af7d3d.ctex"]
 
 [params]
 
@@ -24,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5
@@ -40,7 +40,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false
+detect_3d/compress_to=0

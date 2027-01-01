@@ -1,17 +1,19 @@
 class_name FighterView
 extends Node2D
-## 캐릭터 그림, 체력바, 상태 표시와 맞고 때리는 움직임. 원점은 발밑이다.
+## 캐릭터의 체력바, 상태 표시와 맞고 때리는 움직임. 그림 자체는 3D 공간의 Actor가 그린다.
+## 원점은 화면에서 본 발밑이고, body는 움직임을 계산해 Actor에 전하는 틀이다.
 
 const BAR := Vector2(300, 30)
-const FLASH := "shader_type canvas_item; uniform float flash = 0.0; uniform vec4 tint : source_color = vec4(1.0); void fragment() { COLOR.rgb = mix(COLOR.rgb, tint.rgb, flash); }"
 
 var facing := 1.0
 var height := 400.0
 var state := {}
 var body := Node2D.new()
-var sprite := Sprite2D.new()
+var actor: Actor
+var office: Office
 
-var _material := ShaderMaterial.new()
+var _flash_amount := 0.0
+var _flash_tint := Color.WHITE
 var _breath := randf() * TAU
 var _bar: Panel
 var _trail: Panel
@@ -24,21 +26,15 @@ var _squash := Vector2.ONE
 var _dead := false
 
 
-func setup(art: String, title: String, face: float) -> void:
+func setup(art: String, title: String, face: float, in_office: Office, at: Vector3) -> void:
 	facing = face
-	var shadow := Sprite2D.new()
-	shadow.texture = load("res://assets/art/shadow.svg")
-	shadow.scale = Vector2(1.6, 1.0)
-	add_child(shadow)
+	office = in_office
+	actor = Actor.new(art)
+	actor.position = at
+	office.add_child(actor)
+	height = actor.pixel_height
 	add_child(body)
-	sprite.texture = load("res://assets/art/%s.svg" % art)
-	height = sprite.texture.get_height()
-	sprite.offset = Vector2(0, -height / 2.0 + 12)
-	var shader := Shader.new()
-	shader.code = FLASH
-	_material.shader = shader
-	sprite.material = _material
-	body.add_child(sprite)
+	_follow()
 
 	var hud := Node2D.new()
 	hud.position = Vector2(-BAR.x / 2, 28)
@@ -69,6 +65,23 @@ func _process(delta: float) -> void:
 	_squash = _squash.lerp(Vector2.ONE, 1.0 - exp(-delta * 12.0))
 	if not _dead:
 		body.scale = _squash * Vector2(1.0 - sin(_breath) * 0.008, 1.0 + sin(_breath) * 0.018)
+	_follow()
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(actor):
+		actor.queue_free()
+
+
+func _follow() -> void:
+	position = office.on_screen(actor.global_position)
+	actor.body.position.x = body.position.x * Actor.METERS_PER_PIXEL
+	actor.body.rotation.z = -body.rotation
+	actor.body.scale = Vector3(body.scale.x, body.scale.y, 1.0)
+	actor.material.set_shader_parameter("flash", _flash_amount)
+	actor.material.set_shader_parameter("tint", _flash_tint)
+	actor.set_fade(body.modulate.a)
+	actor.contact.position.x = actor.body.position.x
 
 
 func set_state(now: Dictionary, instant := false) -> void:
@@ -157,9 +170,9 @@ func center() -> Vector2:
 
 
 func _flash(tint: Color, amount: float) -> void:
-	_material.set_shader_parameter("tint", tint)
-	_material.set_shader_parameter("flash", amount)
-	create_tween().tween_property(_material, "shader_parameter/flash", 0.0, 0.22)
+	_flash_tint = tint
+	_flash_amount = amount
+	create_tween().tween_property(self, "_flash_amount", 0.0, 0.22)
 
 
 func _restart_move() -> void:

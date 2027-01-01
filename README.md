@@ -13,20 +13,24 @@ Godot 4.8로 만드는 카드 전투 게임의 시험판입니다. 갑작스러�
 | 카드 이름, 비용, 피해량 | `data/cards.json` |
 | 적 체력과 행동 순서 | `data/enemies.json` |
 | 시작 체력, 시작 덱, 전투 순서 | `data/run.json` |
-| 그림 | `assets/art`, `assets/icons` (같은 이름의 파일로 교체) |
+| 카드와 아이콘 그림 | `assets/icons` (같은 이름의 파일로 교체) |
+| 캐릭터 그림 | `assets/actors` (PNG를 교체한 뒤 `python3 tools/make_normals.py`로 입체 음영을 다시 계산) |
+| 사무실 소품 | `assets/models` (glb 파일). 배치는 `scripts/office.gd`의 `_place_props` |
 | 소리 | `assets/sfx` (같은 이름의 파일로 교체) |
 
 ## 코드 구조
 - `scripts/battle.gd`: 전투 규칙. 화면과 분리되어 있습니다.
 - `scripts/battle_view.gd`: 전투 화면, 입력, 연출.
 - `scripts/boot.gd`: 켤 때 새 버전을 확인하고 받아서 덮어씌웁니다.
+- `scripts/office.gd`: 3D 사무실, 햇빛과 그림자, 카메라.
+- `scripts/actor.gd`: 3D 공간에 세운 2D 캐릭터.
 - `scripts/main.gd`: 제목, 전투, 보상, 결과로 이어지는 흐름.
 
 ## 시험하기
 ```
 godot --headless --path . --import
 godot --headless --path . -s tests/sim.gd -- 400
-xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --fixed-fps 60 --audio-driver Dummy --resolution 1920x1080 -s tests/ui_test.gd -- /tmp/shots win
+xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-method gl_compatibility --fixed-fps 60 --audio-driver Dummy --resolution 1920x1080 -s tests/ui_test.gd -- /tmp/shots win
 ```
 `sim.gd`는 규칙을 검사하고 자동 플레이로 승률을 잽니다. `ui_test.gd`는 실제 마우스 입력으로 한 판을 합니다 (`win` 또는 `lose`).
 
@@ -36,4 +40,4 @@ xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --fixed-fps 60 --audio-dr
 
 이미 설치한 사람은 게임을 다시 켜기만 하면 새 버전을 받습니다. 단, `scripts/boot.gd`, `project.godot`, Godot 엔진 버전을 바꾼 경우에는 실행 파일을 새로 받아야 합니다.
 
-글꼴은 Black Han Sans와 Noto Sans KR이며, 둘 다 SIL Open Font License입니다. 그림과 소리는 `tools`의 스크립트로 만든 임시 자료입니다.
+쓴 도구와 소재의 라이선스는 [CREDITS.md](CREDITS.md)에 있습니다.

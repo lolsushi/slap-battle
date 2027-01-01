@@ -2,6 +2,7 @@ extends Control
 ## 제목 -> 전투 -> 카드 보상 -> ... -> 결과로 이어지는 전체 흐름.
 
 var screen: Control
+var office := Office.new()
 var deck: Array = []
 var hp := 0
 var stage := 0
@@ -22,7 +23,7 @@ func _ready() -> void:
 	theme = UI.theme()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(Sfx.new())
-	UI.picture("res://assets/art/background.svg", Rect2(0, 0, 1920, 1080), self)
+	add_child(office)
 	_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.place(_holder, Rect2(0, 0, 1920, 1080), self)
 	_build_top()
@@ -84,8 +85,12 @@ func show_title() -> void:
 	_top.visible = false
 	var s := _blank()
 	_switch(s)
-	UI.picture("res://assets/art/hero.svg", Rect2(300, 410, 400, 480), s)
-	UI.picture("res://assets/art/boss.svg", Rect2(1190, 400, 520, 474), s)
+	office.set_time(17, 30)
+	for pair in [["hero", Office.HERO_AT], ["boss", Office.ENEMY_AT + Vector3(0.45, 0, 0)]]:
+		var actor := Actor.new(pair[0])
+		actor.position = pair[1]
+		office.add_child(actor)
+		s.tree_exiting.connect(actor.queue_free)
 	UI.place(UI.label("퇴근 사수", 190, UI.GOLD, true, 36), Rect2(360, 130, 1200, 220), s)
 	UI.place(UI.label("정시에 나가고 싶다면, 전부 받아쳐라!", 34, UI.PAPER, false, 10), Rect2(360, 365, 1200, 50), s)
 	UI.place(UI.label("시험판 %s" % UI.version(), 22, UI.INK), Rect2(1600, 1030, 300, 36), s)
@@ -115,7 +120,9 @@ func _enemy_title(index: int) -> String:
 func _start_battle() -> void:
 	_top.visible = true
 	_top_text.text = "%s   ·   %s   ·   남은 고비 %d" % [GameData.run.battles[stage].clock, _enemy_title(stage), GameData.run.battles.size() - stage]
+	office.set_time(17, int(GameData.run.battles[stage].clock.get_slice(":", 1)))
 	var view := BattleView.new()
+	view.office = office
 	view.show_hints = not _seen_hints
 	_seen_hints = true
 	_switch(view)

@@ -10,6 +10,7 @@ const DISCARD_AT := Vector2(1810, 985)
 const PLAY_LINE := 715.0  # 카드를 이 선보다 위에서 놓으면 사용된다.
 
 var battle: Battle
+var office: Office
 var hand: Array[CardView] = []
 var held: CardView
 var show_hints := false
@@ -47,10 +48,8 @@ func setup(new_battle: Battle, enemy_title: String) -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_stage)
-	_hero.setup("hero", GameData.run.hero.name, 1.0)
-	_hero.position = Vector2(400, 700)
-	_enemy.setup(battle.enemy_def.art, enemy_title, -1.0)
-	_enemy.position = Vector2(1400, 700)
+	_hero.setup("hero", GameData.run.hero.name, 1.0, office, Office.HERO_AT)
+	_enemy.setup(battle.enemy_def.art, enemy_title, -1.0, office, Office.ENEMY_AT)
 	_stage.add_child(_hero)
 	_stage.add_child(_enemy)
 	_stage.add_child(_effects)
@@ -218,8 +217,10 @@ func _slot(i: int, count: int) -> Vector2:
 func _process(delta: float) -> void:
 	_clock += delta
 	_shake = maxf(0.0, _shake - delta * 60.0)
-	_stage.position = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake
-	_intent.position = Vector2(0, -_enemy.height - 50 + sin(_clock * 2.5) * 6)
+	office.shake = _shake
+	office.lean = 0.7 if held and _is_attack(held) else (-0.5 if not _my_turn and battle.outcome == "" else 0.0)
+	# 키가 큰 적이라도 화면 위쪽 줄에 가리지 않게 한다.
+	_intent.position = Vector2(0, maxf(-_enemy.height - 50, 152 - _enemy.position.y) + sin(_clock * 2.5) * 6)
 
 	var over := _card_at(_mouse) if can_act() and held == null else null
 	if over != _hovered:
@@ -382,6 +383,7 @@ func _show_hurt(e: Dictionary) -> void:
 	_sync(e)
 	if e.n > 0:
 		_shake = maxf(_shake, 7.0 + 16.0 * strength)
+		office.punch(1.2 + 2.2 * strength)
 		_pop_text(str(e.n), target.center() + Vector2(randf_range(-60, 60), -50), UI.PURPLE if e.kind == "stare" else Color.WHITE, int(74 + 46 * strength))
 		await _freeze(0.04 + 0.05 * strength)
 	else:
@@ -409,6 +411,7 @@ func _show_end(e: Dictionary) -> void:
 	var loser := _side("enemy" if e.outcome == "win" else "hero")
 	Engine.time_scale = 0.35
 	_shake = 30.0
+	office.punch(6.0)
 	loser.die()
 	_burst(loser.center(), UI.GOLD, 70, 700)
 	await get_tree().create_timer(0.55, true, false, true).timeout
@@ -420,6 +423,8 @@ func _show_end(e: Dictionary) -> void:
 
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
+	office.shake = 0.0
+	office.lean = 0.0
 
 
 func _sync(e: Dictionary) -> void:
