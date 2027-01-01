@@ -18,10 +18,10 @@ func _init(card_id: String) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var def: Dictionary = GameData.cards[id]
 	var attack: bool = def.type == "attack"
-	var tone := Color("e2573f") if attack else Color("4273c9")
+	var tone := Color("dd4f45") if attack else Color("3e78b8")
 
-	var halo := UI.box(Color.TRANSPARENT, 22, Color("ffd27a"), 5)
-	halo.shadow_color = Color("ffb45488")
+	var halo := UI.box(Color.TRANSPARENT, 22, Color("ffd84d"), 5)
+	halo.shadow_color = Color("ffc93388")
 	halo.shadow_size = 14
 	halo.draw_center = false
 	glow = UI.panel(Rect2(Vector2(-5, -5), SIZE + Vector2(10, 10)), halo)
@@ -36,7 +36,7 @@ func _init(card_id: String) -> void:
 	var ribbon := UI.box(tone, 10, UI.INK, 3)
 	add_child(UI.panel(Rect2(34, 12, 176, 42), ribbon))
 	UI.place(UI.label(def.name, 22, Color.WHITE, true), Rect2(50, 12, 158, 42), self)
-	add_child(UI.panel(Rect2(-12, -12, 62, 62), UI.box(UI.ORANGE, 31, UI.INK, 5)))
+	add_child(UI.panel(Rect2(-12, -12, 62, 62), UI.box(Color("8a5a3b"), 31, UI.INK, 5)))
 	_cost = UI.place(UI.label(str(int(def.cost)), 36, Color.WHITE, true, 10), Rect2(-12, -13, 62, 62), self)
 	_text = UI.place(UI.label("", 19, UI.INK), Rect2(12, 180, 196, 104), self)
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -50,4 +50,4 @@ func refresh(battle: Battle, playable: bool) -> void:
 	glow.visible = playable
 	var short := battle != null and int(GameData.cards[id].cost) > battle.energy
 	_cost.add_theme_color_override("font_color", Color("ffb3a8") if short else Color.WHITE)
-	modulate = Color(0.68, 0.66, 0.78) if short else Color.WHITE
+	modulate = Color(0.7, 0.72, 0.76) if short else Color.WHITE

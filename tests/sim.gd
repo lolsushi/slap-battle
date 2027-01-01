@@ -21,7 +21,7 @@ func check(ok: bool, what: String) -> void:
 		printerr("실패: " + what)
 
 
-func _fresh(deck: Array, enemy := "lantern") -> Battle:
+func _fresh(deck: Array, enemy := "messenger") -> Battle:
 	return Battle.new(deck, 60, {"enemy": enemy}, 1)
 
 
@@ -30,7 +30,7 @@ func _check_rules() -> void:
 	check(GameData.enemies.size() == 3, "적은 3종")
 	for id in GameData.cards:
 		var b := _fresh([id, id, id, id, id, id, id])
-		b.enemy.burn = 3
+		b.enemy.stare = 3
 		b.energy = 9
 		check(b.play(b.hand[0]), id + " 사용 가능")
 		check(not Battle.describe(id).contains("{"), id + " 설명 완성")
@@ -39,44 +39,44 @@ func _check_rules() -> void:
 		check(ResourceLoader.exists("res://assets/icons/card_%s.svg" % id), id + " 그림 있음")
 
 	var b := _fresh(["strike", "strike", "strike", "strike", "strike", "strike"])
-	check(b.hand.size() == 5 and b.energy == 3, "시작은 카드 5장, 불씨 3")
+	check(b.hand.size() == 5 and b.energy == 3, "시작은 카드 5장, 커피 3")
 	b.play(b.hand[0])
 	check(b.enemy.hp == 30, "기본 피해 6")
 	b.enemy.mark = 1
 	b.play(b.hand[0])
-	check(b.enemy.hp == 21, "균열이면 피해 1.5배")
+	check(b.enemy.hp == 21, "당황이면 피해 1.5배")
 	b.hero.weak = 1
 	b.enemy.mark = 0
 	b.play(b.hand[0])
-	check(b.enemy.hp == 17, "위축이면 피해 0.75배")
-	check(not b.play(b.hand[0]), "불씨가 없으면 사용 불가")
+	check(b.enemy.hp == 17, "피곤이면 피해 0.75배")
+	check(not b.play(b.hand[0]), "커피가 없으면 사용 불가")
 	b.hero.block = 5
 	b.end_turn()
 	check(b.hero.hp == 57 and b.hero.block == 0, "방어가 먼저 깎이고 다음 턴에 사라짐")
-	check(b.hero.weak == 0 and b.hand.size() == 5, "위축이 줄고 다시 5장 뽑음")
+	check(b.hero.weak == 0 and b.hand.size() == 5, "피곤이 줄고 다시 5장 뽑음")
 
-	b = _fresh(["oil", "burst", "burst", "burst", "burst"])
-	b.enemy.burn = 6
+	b = _fresh(["clock", "burst", "burst", "burst", "burst"])
+	b.enemy.stare = 6
 	b.enemy.block = 50
 	b.end_turn()
-	check(b.enemy.hp == 30 and b.enemy.burn == 5, "화상은 방어를 무시하고 1씩 줄어듦")
+	check(b.enemy.hp == 30 and b.enemy.stare == 5, "눈치은 방어를 무시하고 1씩 줄어듦")
 	b.play(b.hand.filter(func(c): return c.id == "burst")[0])
-	check(b.enemy.hp == 20 and b.enemy.burn == 0, "한꺼번에 태우기")
+	check(b.enemy.hp == 20 and b.enemy.stare == 0, "갑분싸")
 
 	b = _fresh(["counter", "counter", "counter", "counter", "counter"])
 	b.hero.block = 6
 	b.play(b.hand[0])
-	check(b.hero.block == 10 and b.enemy.hp == 31, "되받아치기는 방어의 절반 피해")
+	check(b.hero.block == 10 and b.enemy.hp == 31, "그쪽 업무인데요는 방어의 절반 피해")
 
 	b = _fresh(["strike"])
 	b.hero.hp = 1
 	b.end_turn()
 	check(b.outcome == "lose" and not b.play({"uid": 0, "id": "strike"}), "쓰러지면 전투 종료")
 
-	b = _fresh(["guard"], "toad")
+	b = _fresh(["guard"], "boss")
 	b.enemy.hp = 60
 	b.end_turn()
-	check(b.intent == GameData.enemies.toad.moves.inhale, "보스는 체력 절반부터 행동이 바뀜")
+	check(b.intent == GameData.enemies.boss.moves.coffee.effects, "보스는 체력 절반부터 행동이 바뀜")
 
 
 func _simulate(runs: int, smart: bool) -> void:
@@ -147,10 +147,10 @@ func _pick(b: Battle, smart: bool, rng: RandomNumberGenerator) -> Variant:
 					var total := b.damage_amount(n, b.hero, b.enemy) * int(effect.get("times", 1))
 					score += total + (100 if total >= b.enemy.hp + b.enemy.block else 0)
 				"block_strike": score += (b.hero.block + 4) / 2.0
-				"burn_burst": score += b.enemy.burn * 2 - b.enemy.burn * (b.enemy.burn + 1) / 4.0
+				"stare_burst": score += b.enemy.stare * 2 - b.enemy.stare * (b.enemy.stare + 1) / 4.0
 				"block": score += mini(n, danger) * 1.4
-				"burn": score += n * 1.7
-				"burn_multiply": score += b.enemy.burn * 1.5 - 5
+				"stare": score += n * 1.7
+				"stare_multiply": score += b.enemy.stare * 1.5 - 5
 				"weak": score += 3.0 if b.incoming() > 0 else 1.0
 				"mark": score += 5.0
 				"power": score += 12.0 if b.turn < 4 else 3.0

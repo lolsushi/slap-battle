@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dv78l1k21hg2m"
-path="res://.godot/imported/toad.svg-aba8e94f69fb30e0c87ad19fa1b00163.ctex"
+uid="uid://bcy0xas4eau3s"
+path="res://.godot/imported/card_mix.svg-6bd60198b31f1141e0052ca25d7269bc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/toad.svg"
-dest_files=["res://.godot/imported/toad.svg-aba8e94f69fb30e0c87ad19fa1b00163.ctex"]
+source_file="res://assets/icons/card_mix.svg"
+dest_files=["res://.godot/imported/card_mix.svg-6bd60198b31f1141e0052ca25d7269bc.ctex"]
 
 [params]
 

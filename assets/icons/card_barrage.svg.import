@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b7hmgfukjh8kb"
-path="res://.godot/imported/card_oil.svg-82c3679befa7c4e140206395a722687c.ctex"
+uid="uid://jr2jvff5e1j0"
+path="res://.godot/imported/card_barrage.svg-67b8371974f3e4fe6f3499e832bfe755.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/icons/card_oil.svg"
-dest_files=["res://.godot/imported/card_oil.svg-82c3679befa7c4e140206395a722687c.ctex"]
+source_file="res://assets/icons/card_barrage.svg"
+dest_files=["res://.godot/imported/card_barrage.svg-67b8371974f3e4fe6f3499e832bfe755.ctex"]
 
 [params]
 

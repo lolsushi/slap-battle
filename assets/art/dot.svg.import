@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://npbgm32ybmuw"
-path="res://.godot/imported/spark.svg-a57bc8fe6e05a73733e106bf479b1442.ctex"
+uid="uid://cdb5sfmprhb1y"
+path="res://.godot/imported/dot.svg-3473cc71b08e0ada1a116d2e914a9c95.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/spark.svg"
-dest_files=["res://.godot/imported/spark.svg-a57bc8fe6e05a73733e106bf479b1442.ctex"]
+source_file="res://assets/art/dot.svg"
+dest_files=["res://.godot/imported/dot.svg-3473cc71b08e0ada1a116d2e914a9c95.ctex"]
 
 [params]
 

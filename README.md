@@ -1,6 +1,6 @@
-# 밤의 등불지기 (임시 제목)
+# 퇴근 사수
 
-Godot 4.8로 만드는 카드 전투 게임의 첫 시험판입니다.
+Godot 4.8로 만드는 카드 전투 게임의 시험판입니다. 갑작스러운 회의와 야근 요청을 카드로 받아치며 정시에 퇴근하는 게임입니다.
 
 ## 열어 보기
 1. [Godot 4.8](https://godotengine.org/download/windows/) 일반판(.NET 아님)을 내려받아 실행합니다.
@@ -19,6 +19,7 @@ Godot 4.8로 만드는 카드 전투 게임의 첫 시험판입니다.
 ## 코드 구조
 - `scripts/battle.gd`: 전투 규칙. 화면과 분리되어 있습니다.
 - `scripts/battle_view.gd`: 전투 화면, 입력, 연출.
+- `scripts/boot.gd`: 켤 때 새 버전을 확인하고 받아서 덮어씌웁니다.
 - `scripts/main.gd`: 제목, 전투, 보상, 결과로 이어지는 흐름.
 
 ## 시험하기
@@ -28,5 +29,11 @@ godot --headless --path . -s tests/sim.gd -- 400
 xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --fixed-fps 60 --audio-driver Dummy --resolution 1920x1080 -s tests/ui_test.gd -- /tmp/shots win
 ```
 `sim.gd`는 규칙을 검사하고 자동 플레이로 승률을 잽니다. `ui_test.gd`는 실제 마우스 입력으로 한 판을 합니다 (`win` 또는 `lose`).
+
+## 새 버전 내기
+1. `build.json`의 숫자를 1 올리고 커밋해서 올립니다.
+2. `tools/publish.sh`를 실행합니다. 시험을 통과하면 [play 릴리스](https://github.com/lolsushi/slap-battle/releases/tag/play)에 올라갑니다.
+
+이미 설치한 사람은 게임을 다시 켜기만 하면 새 버전을 받습니다. 단, `scripts/boot.gd`, `project.godot`, Godot 엔진 버전을 바꾼 경우에는 실행 파일을 새로 받아야 합니다.
 
 글꼴은 Black Han Sans와 Noto Sans KR이며, 둘 다 SIL Open Font License입니다. 그림과 소리는 `tools`의 스크립트로 만든 임시 자료입니다.

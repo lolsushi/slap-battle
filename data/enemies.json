@@ -1,33 +1,33 @@
 {
-  "lantern": {
-    "name": "청사초롱 도깨비", "hp": 36, "art": "lantern",
+  "messenger": {
+    "name": "메신저 알림", "hp": 36, "art": "messenger",
     "moves": {
-      "bite":  [{"do": "damage", "n": 8}],
-      "guard": [{"do": "block", "n": 6}, {"do": "damage", "n": 5}],
-      "flurry":[{"do": "damage", "n": 4, "times": 3}]
+      "ask":   {"say": "바쁘세요?", "effects": [{"do": "damage", "n": 8}]},
+      "check": {"say": "확인 부탁드려요~", "effects": [{"do": "block", "n": 6}, {"do": "damage", "n": 5}]},
+      "spam":  {"say": "띵! 띵! 띵!", "effects": [{"do": "damage", "n": 4, "times": 3}]}
     },
-    "pattern": ["bite", "guard", "flurry"]
+    "pattern": ["ask", "check", "spam"]
   },
-  "jar": {
-    "name": "항아리 귀신", "hp": 48, "art": "jar",
+  "papers": {
+    "name": "야근 서류탑", "hp": 48, "art": "papers",
     "moves": {
-      "wail":  [{"do": "weak", "n": 2}, {"do": "damage", "n": 5}],
-      "slam":  [{"do": "damage", "n": 13}],
-      "hide":  [{"do": "block", "n": 10}, {"do": "power", "n": 2}]
+      "today": {"say": "이것도 오늘까지", "effects": [{"do": "weak", "n": 2}, {"do": "damage", "n": 5}]},
+      "drop":  {"say": "서류 산사태", "effects": [{"do": "damage", "n": 13}]},
+      "stack": {"say": "한 부 더 출력 중", "effects": [{"do": "block", "n": 10}, {"do": "power", "n": 2}]}
     },
-    "pattern": ["wail", "slam", "hide", "slam"]
+    "pattern": ["today", "drop", "stack", "drop"]
   },
-  "toad": {
-    "name": "달 삼킨 두꺼비", "hp": 130, "art": "toad", "boss": true,
+  "boss": {
+    "name": "퇴근 5분 전 팀장님", "hp": 130, "art": "boss", "boss": true, "rage_say": "팀장님이 폭발했다!",
     "moves": {
-      "tongue":[{"do": "damage", "n": 11}],
-      "croak": [{"do": "weak", "n": 2}, {"do": "block", "n": 10}],
-      "spit":  [{"do": "damage", "n": 5, "times": 3}],
-      "inhale":[{"do": "block", "n": 14}, {"do": "power", "n": 2}],
-      "crush": [{"do": "damage", "n": 20}]
+      "minute": {"say": "잠깐 시간 돼?", "effects": [{"do": "damage", "n": 11}]},
+      "story":  {"say": "나 때는 말이야", "effects": [{"do": "weak", "n": 2}, {"do": "block", "n": 10}]},
+      "tasks":  {"say": "이거랑 이거랑 이거", "effects": [{"do": "damage", "n": 5, "times": 3}]},
+      "coffee": {"say": "커피 한잔하고 하자", "effects": [{"do": "block", "n": 14}, {"do": "power", "n": 2}]},
+      "meeting":{"say": "긴급 회의 소집!", "effects": [{"do": "damage", "n": 20}]}
     },
-    "pattern": ["tongue", "croak", "spit", "inhale"],
+    "pattern": ["minute", "story", "tasks", "coffee"],
     "rage_at": 0.5,
-    "rage_pattern": ["inhale", "crush", "spit"]
+    "rage_pattern": ["coffee", "meeting", "tasks"]
   }
 }

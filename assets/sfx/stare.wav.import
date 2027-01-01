@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://b7gilfbpwiijj"
-path="res://.godot/imported/burn.wav-15a9845d5bf2a1af8afb22b131866377.sample"
+uid="uid://3256h4nfhns1"
+path="res://.godot/imported/stare.wav-e70cbed28feaafa2e343a2828383915f.sample"
 
 [deps]
 
-source_file="res://assets/sfx/burn.wav"
-dest_files=["res://.godot/imported/burn.wav-15a9845d5bf2a1af8afb22b131866377.sample"]
+source_file="res://assets/sfx/stare.wav"
+dest_files=["res://.godot/imported/stare.wav-e70cbed28feaafa2e343a2828383915f.sample"]
 
 [params]
 

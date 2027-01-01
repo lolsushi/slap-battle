@@ -21,7 +21,7 @@ y = sweep(.3, 190, 52, 22)*env(int(R*.3), k=13) + .7*noise(.3, 300, 5000)*env(in
 y = sweep(.6, 150, 34, 11)*env(int(R*.6), k=7)*1.3 + .8*noise(.6, 120, 3500)*env(int(R*.6), k=16); save("heavy", np.tanh(y*2.2), .95)
 y = sweep(.35, 120, 60, 15)*env(int(R*.35), k=12) + .6*noise(.35, 150, 1800)*env(int(R*.35), k=22); save("hurt", np.tanh(y*2))
 n = int(R*.4); y = sum(np.sin(2*np.pi*f*t(.4))*np.exp(-k*t(.4)) for f, k in [(620, 14), (937, 18), (1480, 25)]) + 1.2*noise(.4, 500, 5000)*env(n, k=45); save("block", y, .6)
-n = int(R*.55); y = noise(.55, 300, 3500)*np.sin(np.pi*np.arange(n)/n)**1.5*(.7+.3*np.sin(2*np.pi*23*t(.55))); save("burn", y, .55)
+y = np.zeros(int(R*.55)); [at(y, (np.sin(2*np.pi*f*t(.06))+.6*noise(.06, 2000, 9000))*env(int(R*.06), .001, 70), i*.16) for i, f in enumerate([1900, 1400, 1900])]; save("stare", y, .5)
 n = int(R*.13); save("draw", noise(.13, 1500, 8000)*np.sin(np.pi*np.arange(n)/n)**2, .28)
 n = int(R*.2); save("play", noise(.2, 500, 4000)*np.sin(np.pi*np.arange(n)/n)**2, .4)
 save("click", pluck(620, .15, 30), .35)
@@ -32,16 +32,25 @@ y = np.zeros(int(R*2.2)); [at(y, pluck(f, 1.5, 3), i*.13) for i, f in enumerate(
 y = np.zeros(int(R*2.4)); [at(y, pluck(f, 1.6, 2.5), i*.3) for i, f in enumerate([294, 262, 220, 147])]; save("lose", y, .6)
 y = np.zeros(int(R*1.1)); at(y, sweep(1., 75, 48, 3)*env(int(R*1.), .05, 3), 0); at(y, noise(1., 60, 420)*env(int(R*1.), .08, 4), 0, .8); save("roar", np.tanh(y*2), .8)
 
-# 32초 반복 배경음: 5음 음계 뜯는 소리와 낮은 북
-beat = .5; total = 64*beat; L = int(R*total); out = np.zeros(L + R*4)
-scale = [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33]
-pat = [0, None, 3, None, 4, 3, None, 2, None, 0, None, 1, 2, None, None, None, 5, None, 4, 3, None, 4, None, 2, 3, None, 1, None, 0, None, None, None]
-for b in range(64):
-    p = pat[b % 32]
-    if p is not None: at(out, pluck(scale[min(7, p + (2 if b >= 32 and b % 8 < 4 else 0))], 2.5, 2.2), b*beat, .5)
-    if b % 8 in (0, 5): at(out, sweep(.5, 95, 50, 12)*env(int(R*.5), k=8), b*beat, .55)
-    if b % 16 == 0:
-        f = [110, 87.31, 98, 110][b//16]; x = t(9.); at(out, (np.sin(2*np.pi*f*x)+.5*np.sin(2*np.pi*f*1.5*x+.3*np.sin(2*np.pi*.3*x)))*np.sin(np.pi*x/9)**.7, b*beat, .16)
-loop = out[:L]; loop[:len(out)-L] += out[L:]
+# 메신저 알림음 느낌의 등장 소리
+y = np.zeros(int(R*.8)); [at(y, pluck(f, .5, 9), i*.11) for i, f in enumerate([1047, 1319])]; save("ding", y, .4)
+
+# 약 34초 반복 배경음: 통통 튀는 사무실 느낌의 장조 (마림바, 베이스, 가벼운 박자)
+beat = 60/112/2; bars = 16; L = int(R*beat*8*bars); out = np.zeros(L + R*3)
+def mallet(f): x = t(.7); return (np.sin(2*np.pi*f*x)*np.exp(-7*x)+.35*np.sin(2*np.pi*f*4*x)*np.exp(-22*x))*np.minimum(1, x/.002)
+def bass(f): x = t(.32); return np.tanh(1.6*np.sin(2*np.pi*f*x))*np.exp(-6*x)*np.minimum(1, x/.005)
+hz = lambda m: 440*2**((m-69)/12)
+chords = [(48, [60, 64, 67, 69]), (45, [60, 64, 67, 69]), (41, [60, 65, 69, 72]), (43, [59, 62, 67, 71])]
+tunes = [[2, None, 3, 2, None, 1, 0, None], [None, 2, None, 2, 3, None, 1, None], [3, None, None, 3, 2, None, 3, 2], [1, None, 2, None, 3, 3, None, None]]
+for bar in range(bars):
+    root, notes = chords[bar % 4]
+    for i in range(8):
+        s = (bar*8+i)*beat + (beat*.16 if i % 2 else 0)
+        n = tunes[(bar + (bar//8)) % 4][i]
+        if n is not None: at(out, mallet(hz(notes[n]+12)), s, .5)
+        if i in (0, 3, 4): at(out, bass(hz(root if i != 3 else root+7)), s, .42)
+        if i in (2, 6): at(out, noise(.06, 1200, 7000)*env(int(R*.06), .001, 60), s, .22)
+        if i % 2: at(out, noise(.03, 5000, 14000)*env(int(R*.03), .001, 120), s, .1)
+loop = out[:L].copy(); loop[:len(out)-L] += out[L:]
 save("music", loop, .6)
 # music.wav는 ffmpeg로 music.ogg로 바꿔서 넣었다: ffmpeg -i music.wav -c:a libvorbis -q:a 4 music.ogg

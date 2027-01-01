@@ -23,11 +23,10 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(Sfx.new())
 	UI.picture("res://assets/art/background.svg", Rect2(0, 0, 1920, 1080), self)
-	_add_fireflies()
 	_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.place(_holder, Rect2(0, 0, 1920, 1080), self)
 	_build_top()
-	_fade.color = Color("0d0a22")
+	_fade.color = Color("1f2d3a")
 	_fade.z_index = 90
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.place(_fade, Rect2(0, 0, 1920, 1080), self)
@@ -52,7 +51,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _build_top() -> void:
 	UI.place(_top, Rect2(0, 0, 1920, 64), self)
 	_top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_top.add_child(UI.panel(Rect2(0, 0, 1920, 64), UI.box(Color("0d0a22cc"), 0)))
+	_top.add_child(UI.panel(Rect2(0, 0, 1920, 64), UI.box(Color("1f2d3ae6"), 0)))
 	_top_text = UI.place(UI.label("", 27), Rect2(560, 0, 800, 64), _top)
 	var deck_button := UI.button("내 덱", 24, false)
 	UI.place(deck_button, Rect2(1600, 6, 140, 52), _top)
@@ -85,17 +84,18 @@ func show_title() -> void:
 	_top.visible = false
 	var s := _blank()
 	_switch(s)
-	UI.picture("res://assets/art/hero.svg", Rect2(300, 400, 440, 480), s)
-	UI.picture("res://assets/art/toad.svg", Rect2(1210, 420, 520, 450), s)
-	UI.place(UI.label("밤의 등불지기", 150, UI.GOLD, true, 36), Rect2(360, 170, 1200, 190), s)
-	UI.place(UI.label("임시 제목 · 시험판 0.1", 28, UI.PAPER, false, 10), Rect2(360, 345, 1200, 40), s)
+	UI.picture("res://assets/art/hero.svg", Rect2(300, 410, 400, 480), s)
+	UI.picture("res://assets/art/boss.svg", Rect2(1190, 400, 520, 474), s)
+	UI.place(UI.label("퇴근 사수", 190, UI.GOLD, true, 36), Rect2(360, 130, 1200, 220), s)
+	UI.place(UI.label("정시에 나가고 싶다면, 전부 받아쳐라!", 34, UI.PAPER, false, 10), Rect2(360, 365, 1200, 50), s)
+	UI.place(UI.label("시험판 %s" % UI.version(), 22, UI.INK), Rect2(1600, 1030, 300, 36), s)
 	var start := UI.button("시작하기", 50)
 	UI.place(start, Rect2(800, 560, 320, 110), s)
 	start.pressed.connect(start_run)
 	var leave := UI.button("끝내기", 32, false)
 	UI.place(leave, Rect2(850, 695, 220, 72), s)
 	leave.pressed.connect(func(): get_tree().quit())
-	UI.place(UI.label("카드: 위로 끌어 올리기   ·   턴 마치기: E   ·   전체 화면: F11   ·   소리 끄기: M", 24, UI.PAPER, false, 8), Rect2(260, 985, 1400, 40), s)
+	UI.place(UI.label("카드: 위로 끌어 올리기   ·   턴 마치기: E   ·   전체 화면: F11   ·   소리 끄기: M", 24, UI.INK), Rect2(260, 985, 1400, 40), s)
 
 
 func start_run() -> void:
@@ -114,11 +114,12 @@ func _enemy_title(index: int) -> String:
 
 func _start_battle() -> void:
 	_top.visible = true
-	_top_text.text = "%d번째 밤 / %d   ·   %s" % [stage + 1, GameData.run.battles.size(), _enemy_title(stage)]
+	_top_text.text = "%s   ·   %s   ·   남은 고비 %d" % [GameData.run.battles[stage].clock, _enemy_title(stage), GameData.run.battles.size() - stage]
 	var view := BattleView.new()
 	view.show_hints = not _seen_hints
 	_seen_hints = true
 	_switch(view)
+	Sfx.play("ding", 0.0)
 	view.pile_opened.connect(show_cards)
 	view.finished.connect(_on_battle_finished)
 	view.setup(Battle.new(deck, hp, GameData.run.battles[stage], rng.randi()), _enemy_title(stage))
@@ -140,12 +141,12 @@ func _on_battle_finished(outcome: String) -> void:
 
 
 func _show_reward(healed: int) -> void:
-	_top_text.text = "체력 %d / %d" % [hp, int(GameData.run.hero.hp)]
+	_top_text.text = "멘탈 %d / %d" % [hp, int(GameData.run.hero.hp)]
 	var s := _blank()
 	_switch(s)
-	s.add_child(UI.panel(Rect2(0, 64, 1920, 1016), UI.box(Color("0d0a2299"), 0)))
-	UI.place(UI.label("이겼어요! 덱에 넣을 카드를 골라주세요", 64, UI.GOLD, true, 20), Rect2(260, 130, 1400, 100), s)
-	UI.place(UI.label("쉬면서 체력을 %d 회복했어요.   다음 상대: %s" % [healed, _enemy_title(stage)], 30, UI.PAPER, false, 10), Rect2(260, 235, 1400, 50), s)
+	s.add_child(UI.panel(Rect2(0, 64, 1920, 1016), UI.box(Color("1f2d3ab3"), 0)))
+	UI.place(UI.label("받아쳤어요! 덱에 넣을 카드를 골라주세요", 64, UI.GOLD, true, 20), Rect2(260, 130, 1400, 100), s)
+	UI.place(UI.label("숨 좀 돌리며 멘탈을 %d 회복했어요.   다음 상대: %s" % [healed, _enemy_title(stage)], 30, UI.PAPER, false, 10), Rect2(260, 235, 1400, 50), s)
 	var ids := GameData.roll_rewards(rng)
 	for i in ids.size():
 		var view := CardView.new(ids[i])
@@ -186,12 +187,12 @@ func _show_result(won: bool) -> void:
 	_top.visible = false
 	var s := _blank()
 	_switch(s)
-	s.add_child(UI.panel(Rect2(0, 0, 1920, 1080), UI.box(Color("0d0a2299"), 0)))
-	UI.place(UI.label("달이 돌아왔어요!" if won else "등불이 꺼졌어요", 130, UI.GOLD if won else UI.RED, true, 30), Rect2(260, 240, 1400, 180), s)
+	s.add_child(UI.panel(Rect2(0, 0, 1920, 1080), UI.box(Color("1f2d3ab3"), 0)))
+	UI.place(UI.label("칼퇴 성공!" if won else "오늘도 야근…", 130, UI.GOLD if won else UI.RED, true, 30), Rect2(260, 240, 1400, 180), s)
 	var seconds := (Time.get_ticks_msec() - _started) / 1000
 	var facts := "%d분 %d초   ·   %d턴   ·   덱 %d장" % [seconds / 60, seconds % 60, _turns, deck.size()]
 	if not won:
-		facts = "%d번째 밤에서 %s에게 졌어요\n" % [stage + 1, _enemy_title(stage)] + facts
+		facts = "%s, %s에게 붙잡혔어요\n" % [GameData.run.battles[stage].clock, _enemy_title(stage)] + facts
 	UI.place(UI.label(facts, 36, UI.PAPER, false, 10), Rect2(260, 440, 1400, 110), s)
 	var again := UI.button("한 판 더", 50)
 	UI.place(again, Rect2(790, 620, 340, 110), s)
@@ -211,7 +212,7 @@ func _open_overlay() -> Control:
 	if screen is BattleView:
 		screen.blocked = true
 		screen._cancel()
-	var shade := UI.panel(Rect2(0, 0, 1920, 1080), UI.box(Color("0d0a22e6"), 0))
+	var shade := UI.panel(Rect2(0, 0, 1920, 1080), UI.box(Color("1f2d3aeb"), 0))
 	shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	_overlay.add_child(shade)
 	return _overlay
@@ -258,26 +259,3 @@ func _show_menu() -> void:
 		var b := UI.button(items[i][0], 38, i == 0)
 		UI.place(b, Rect2(780, 430 + i * 125, 360, 96), o)
 		b.pressed.connect(items[i][1])
-
-
-func _add_fireflies() -> void:
-	var p := CPUParticles2D.new()
-	p.texture = load("res://assets/art/spark.svg")
-	p.material = UI.additive()
-	p.position = Vector2(960, 620)
-	p.amount = 36
-	p.lifetime = 7.0
-	p.preprocess = 7.0
-	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	p.emission_rect_extents = Vector2(960, 300)
-	p.gravity = Vector2(4, -7)
-	p.initial_velocity_max = 16.0
-	p.spread = 180
-	p.scale_amount_min = 0.1
-	p.scale_amount_max = 0.35
-	p.color = Color("ffc46b")
-	var fade := Gradient.new()
-	fade.offsets = PackedFloat32Array([0.0, 0.3, 0.7, 1.0])
-	fade.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 0.8), Color(1, 1, 1, 0.5), Color(1, 1, 1, 0)])
-	p.color_ramp = fade
-	add_child(p)

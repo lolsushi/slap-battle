@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c8p5u5llivpju"
-path="res://.godot/imported/glow.svg-4134d3b629fca8d530a5aad1079a09d7.ctex"
+uid="uid://woxbdi3joi2y"
+path="res://.godot/imported/boss.svg-a87fa18340204ba6f132eb0bd4687566.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/glow.svg"
-dest_files=["res://.godot/imported/glow.svg-4134d3b629fca8d530a5aad1079a09d7.ctex"]
+source_file="res://assets/art/boss.svg"
+dest_files=["res://.godot/imported/boss.svg-a87fa18340204ba6f132eb0bd4687566.ctex"]
 
 [params]
 

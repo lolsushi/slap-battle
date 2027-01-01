@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cvblpdiranace"
-path="res://.godot/imported/card_ember.svg-5d9964e0ca1fd2594ad8e53970c7ab35.ctex"
+uid="uid://bm76xay5bgr45"
+path="res://.godot/imported/pow.svg-29d0af5530f40c57adb46d10b5897ff7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/icons/card_ember.svg"
-dest_files=["res://.godot/imported/card_ember.svg-5d9964e0ca1fd2594ad8e53970c7ab35.ctex"]
+source_file="res://assets/art/pow.svg"
+dest_files=["res://.godot/imported/pow.svg-29d0af5530f40c57adb46d10b5897ff7.ctex"]
 
 [params]
 

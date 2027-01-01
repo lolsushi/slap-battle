@@ -1,19 +1,19 @@
 {
-  "strike":   {"name": "등불치기", "cost": 1, "type": "attack", "text": "피해 {0}", "effects": [{"do": "damage", "n": 6}]},
-  "guard":    {"name": "옷깃 여미기", "cost": 1, "type": "skill", "text": "방어 {0}", "effects": [{"do": "block", "n": 5}]},
-  "spark":    {"name": "불티 던지기", "cost": 1, "type": "attack", "text": "피해 {0}\n화상 {1}", "effects": [{"do": "damage", "n": 3}, {"do": "burn", "n": 3}]},
+  "strike":   {"name": "단호한 거절", "cost": 1, "type": "attack", "text": "피해 {0}", "effects": [{"do": "damage", "n": 6}]},
+  "guard":    {"name": "못 들은 척", "cost": 1, "type": "skill", "text": "방어 {0}", "effects": [{"do": "block", "n": 5}]},
+  "spark":    {"name": "깊은 한숨", "cost": 1, "type": "attack", "text": "피해 {0}\n눈치 {1}", "effects": [{"do": "damage", "n": 3}, {"do": "stare", "n": 3}]},
 
-  "smash":    {"name": "내려찍기", "cost": 2, "type": "attack", "reward": true, "text": "피해 {0}\n균열 {1}", "effects": [{"do": "damage", "n": 12}, {"do": "mark", "n": 2}]},
-  "twin":     {"name": "쌍등 휘두르기", "cost": 1, "type": "attack", "reward": true, "text": "피해 {0}\n2번 반복", "effects": [{"do": "damage", "n": 4, "times": 2}]},
-  "fireworks":{"name": "불꽃놀이", "cost": 3, "type": "attack", "reward": true, "text": "피해 {0}\n4번 반복", "effects": [{"do": "damage", "n": 6, "times": 4}]},
-  "counter":  {"name": "되받아치기", "cost": 1, "type": "attack", "reward": true, "text": "방어 {0}\n지금 방어의 절반만큼\n피해", "effects": [{"do": "block", "n": 4}, {"do": "block_strike", "n": 50}]},
-  "burst":    {"name": "한꺼번에 태우기", "cost": 1, "type": "attack", "reward": true, "text": "적의 화상을 모두 없애고\n화상의 {0}배 피해", "effects": [{"do": "burn_burst", "n": 2}]},
+  "smash":    {"name": "업무분장표", "cost": 2, "type": "attack", "reward": true, "text": "피해 {0}\n당황 {1}", "effects": [{"do": "damage", "n": 12}, {"do": "mark", "n": 2}]},
+  "twin":     {"name": "네, 네!", "cost": 1, "type": "attack", "reward": true, "text": "피해 {0}\n2번 반복", "effects": [{"do": "damage", "n": 4, "times": 2}]},
+  "barrage":  {"name": "메일 폭탄", "cost": 3, "type": "attack", "reward": true, "text": "피해 {0}\n4번 반복", "effects": [{"do": "damage", "n": 6, "times": 4}]},
+  "counter":  {"name": "그쪽 업무인데요", "cost": 1, "type": "attack", "reward": true, "text": "방어 {0}\n지금 방어의 절반만큼\n피해", "effects": [{"do": "block", "n": 4}, {"do": "block_strike", "n": 50}]},
+  "burst":    {"name": "갑분싸", "cost": 1, "type": "attack", "reward": true, "text": "적의 눈치를 모두 없애고\n눈치의 {0}배 피해", "effects": [{"do": "stare_burst", "n": 2}]},
 
-  "wall":     {"name": "돌담 세우기", "cost": 2, "type": "skill", "reward": true, "text": "방어 {0}", "effects": [{"do": "block", "n": 13}]},
-  "breath":   {"name": "숨 고르기", "cost": 1, "type": "skill", "reward": true, "text": "방어 {0}\n카드 {1}장 뽑기", "effects": [{"do": "block", "n": 3}, {"do": "draw", "n": 2}]},
-  "oil":      {"name": "기름 붓기", "cost": 1, "type": "skill", "reward": true, "text": "화상 {0}", "effects": [{"do": "burn", "n": 6}]},
-  "fan":      {"name": "부채질", "cost": 1, "type": "skill", "reward": true, "gone": true, "text": "적의 화상을 {0}배로\n이번 전투에서 사라짐", "effects": [{"do": "burn_multiply", "n": 2}]},
-  "shout":    {"name": "호통치기", "cost": 0, "type": "skill", "reward": true, "text": "위축 {0}\n카드 {1}장 뽑기", "effects": [{"do": "weak", "n": 1}, {"do": "draw", "n": 1}]},
-  "resolve":  {"name": "마음 다잡기", "cost": 1, "type": "skill", "reward": true, "gone": true, "text": "기세 {0}\n이번 전투에서 사라짐", "effects": [{"do": "power", "n": 2}]},
-  "ember":    {"name": "숨겨둔 불씨", "cost": 0, "type": "skill", "reward": true, "gone": true, "text": "불씨 {0} 얻기\n카드 {1}장 뽑기\n이번 전투에서 사라짐", "effects": [{"do": "energy", "n": 1}, {"do": "draw", "n": 1}]}
+  "wall":     {"name": "이어폰 끼기", "cost": 2, "type": "skill", "reward": true, "text": "방어 {0}", "effects": [{"do": "block", "n": 13}]},
+  "breath":   {"name": "탕비실 다녀오기", "cost": 1, "type": "skill", "reward": true, "text": "방어 {0}\n카드 {1}장 뽑기", "effects": [{"do": "block", "n": 3}, {"do": "draw", "n": 2}]},
+  "clock":    {"name": "시계 쳐다보기", "cost": 1, "type": "skill", "reward": true, "text": "눈치 {0}", "effects": [{"do": "stare", "n": 6}]},
+  "pack":     {"name": "가방 싸기", "cost": 1, "type": "skill", "reward": true, "gone": true, "text": "적의 눈치를 {0}배로\n이번 전투에서 사라짐", "effects": [{"do": "stare_multiply", "n": 2}]},
+  "yawn":     {"name": "하품 옮기기", "cost": 0, "type": "skill", "reward": true, "text": "피곤 {0}\n카드 {1}장 뽑기", "effects": [{"do": "weak", "n": 1}, {"do": "draw", "n": 1}]},
+  "resolve":  {"name": "칼퇴 다짐", "cost": 1, "type": "skill", "reward": true, "gone": true, "text": "기세 {0}\n이번 전투에서 사라짐", "effects": [{"do": "power", "n": 2}]},
+  "mix":      {"name": "숨겨둔 믹스커피", "cost": 0, "type": "skill", "reward": true, "gone": true, "text": "커피 {0} 얻기\n카드 {1}장 뽑기\n이번 전투에서 사라짐", "effects": [{"do": "energy", "n": 1}, {"do": "draw", "n": 1}]}
 }

@@ -17,6 +17,7 @@ var hand: Array = []
 var discard: Array = []
 var gone: Array = []
 var intent: Array = []
+var intent_say := ""
 var outcome := ""  # "", "win", "lose"
 var events: Array = []
 
@@ -83,7 +84,7 @@ func end_turn() -> void:
 		_start_hero_turn()
 
 
-## 기세, 위축, 균열을 모두 반영한 실제 피해량.
+## 기세, 피곤, 당황을 모두 반영한 실제 피해량.
 func damage_amount(base: int, from: Dictionary, to: Dictionary) -> int:
 	var n := float(base + from.power)
 	if from.weak > 0:
@@ -123,7 +124,7 @@ func incoming() -> int:
 
 
 func _fighter(hp: int, max_hp: int) -> Dictionary:
-	return {"hp": hp, "max_hp": max_hp, "block": 0, "burn": 0, "mark": 0, "weak": 0, "power": 0}
+	return {"hp": hp, "max_hp": max_hp, "block": 0, "stare": 0, "mark": 0, "weak": 0, "power": 0}
 
 
 func _start_hero_turn() -> void:
@@ -136,11 +137,11 @@ func _start_hero_turn() -> void:
 
 func _enemy_turn() -> void:
 	enemy.block = 0
-	_emit("enemy_turn")
-	if enemy.burn > 0:
-		var burn: int = enemy.burn
-		enemy.burn -= 1
-		_hurt(enemy, burn, "burn", true)
+	_emit("enemy_turn", {"say": intent_say})
+	if enemy.stare > 0:
+		var stare: int = enemy.stare
+		enemy.stare -= 1
+		_hurt(enemy, stare, "stare", true)
 		if outcome != "":
 			return
 	for effect in intent:
@@ -164,7 +165,9 @@ func _choose_intent() -> void:
 		_step = 0
 		_emit("rage")
 	var pattern: Array = enemy_def.rage_pattern if _raging else enemy_def.pattern
-	intent = enemy_def.moves[pattern[_step % pattern.size()]]
+	var move: Dictionary = enemy_def.moves[pattern[_step % pattern.size()]]
+	intent = move.effects
+	intent_say = move.say
 	_step += 1
 
 
@@ -177,23 +180,23 @@ func _apply(effect: Dictionary, from: Dictionary, to: Dictionary) -> void:
 					_hurt(to, damage_amount(n, from, to), "hit")
 		"block_strike":
 			_hurt(to, damage_amount(int(from.block * n / 100.0), from, to), "hit")
-		"burn_burst":
-			var burst: int = to.burn * n
-			to.burn = 0
-			_hurt(to, burst, "burn")
+		"stare_burst":
+			var burst: int = to.stare * n
+			to.stare = 0
+			_hurt(to, burst, "stare")
 		"block":
 			from.block += n
 			_emit("block", {"who": _name(from), "n": n})
 		"power":
 			from.power += n
 			_emit("status", {"who": _name(from), "kind": "power", "n": n})
-		"burn", "mark", "weak":
+		"stare", "mark", "weak":
 			to[effect.do] += n
 			_emit("status", {"who": _name(to), "kind": effect.do, "n": n})
-		"burn_multiply":
-			var added: int = to.burn * (n - 1)
-			to.burn += added
-			_emit("status", {"who": _name(to), "kind": "burn", "n": added})
+		"stare_multiply":
+			var added: int = to.stare * (n - 1)
+			to.stare += added
+			_emit("status", {"who": _name(to), "kind": "stare", "n": added})
 		"draw":
 			_draw(n)
 		"energy":

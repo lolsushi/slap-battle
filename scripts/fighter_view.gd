@@ -24,25 +24,16 @@ var _squash := Vector2.ONE
 var _dead := false
 
 
-func setup(art: String, title: String, face: float, glow_color: Color) -> void:
+func setup(art: String, title: String, face: float) -> void:
 	facing = face
-	var glow_tex: Texture2D = load("res://assets/art/glow.svg")
 	var shadow := Sprite2D.new()
-	shadow.texture = glow_tex
-	shadow.modulate = Color(0, 0, 0, 0.75)
-	shadow.scale = Vector2(1.7, 0.3)
+	shadow.texture = load("res://assets/art/shadow.svg")
+	shadow.scale = Vector2(1.6, 1.0)
 	add_child(shadow)
 	add_child(body)
-	var aura := Sprite2D.new()
-	aura.texture = glow_tex
-	aura.material = UI.additive()
-	aura.modulate = glow_color
-	aura.scale = Vector2(2.6, 2.6)
-	body.add_child(aura)
 	sprite.texture = load("res://assets/art/%s.svg" % art)
 	height = sprite.texture.get_height()
 	sprite.offset = Vector2(0, -height / 2.0 + 12)
-	aura.position = Vector2(0, -height * 0.5)
 	var shader := Shader.new()
 	shader.code = FLASH
 	_material.shader = shader
@@ -53,7 +44,7 @@ func setup(art: String, title: String, face: float, glow_color: Color) -> void:
 	hud.position = Vector2(-BAR.x / 2, 28)
 	add_child(hud)
 	hud.add_child(UI.panel(Rect2(Vector2(-4, -4), BAR + Vector2(8, 8)), UI.box(UI.INK, 16)))
-	_trail = UI.panel(Rect2(Vector2.ZERO, BAR), UI.box(Color("ffe3a3"), 12))
+	_trail = UI.panel(Rect2(Vector2.ZERO, BAR), UI.box(Color("ffe28a"), 12))
 	_bar = UI.panel(Rect2(Vector2.ZERO, BAR), UI.box(Color("e6464f"), 12))
 	hud.add_child(_trail)
 	hud.add_child(_bar)

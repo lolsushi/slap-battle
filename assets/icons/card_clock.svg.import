@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d0ldtaaljx82v"
-path="res://.godot/imported/jar.svg-37fe4af4769b28695e8458366df2f55a.ctex"
+uid="uid://dff0ew8ybecbp"
+path="res://.godot/imported/card_clock.svg-1603e233f3213b7ee31a99becb88c2cc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/jar.svg"
-dest_files=["res://.godot/imported/jar.svg-37fe4af4769b28695e8458366df2f55a.ctex"]
+source_file="res://assets/icons/card_clock.svg"
+dest_files=["res://.godot/imported/card_clock.svg-1603e233f3213b7ee31a99becb88c2cc.ctex"]
 
 [params]
 

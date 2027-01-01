@@ -47,9 +47,9 @@ func setup(new_battle: Battle, enemy_title: String) -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_stage)
-	_hero.setup("hero", GameData.run.hero.name, 1.0, Color(1.0, 0.6, 0.25, 0.4))
+	_hero.setup("hero", GameData.run.hero.name, 1.0)
 	_hero.position = Vector2(400, 700)
-	_enemy.setup(battle.enemy_def.art, enemy_title, -1.0, Color(0.75, 0.4, 1.0, 0.35))
+	_enemy.setup(battle.enemy_def.art, enemy_title, -1.0)
 	_enemy.position = Vector2(1400, 700)
 	_stage.add_child(_hero)
 	_stage.add_child(_enemy)
@@ -78,11 +78,11 @@ func _build_hud() -> void:
 	_energy_orb = Control.new()
 	UI.place(_energy_orb, Rect2(50, 770, 120, 120), self)
 	_energy_orb.pivot_offset = Vector2(60, 60)
-	_energy_orb.tooltip_text = "불씨: 카드를 쓸 때 필요해요. 내 턴마다 다시 채워져요."
-	_energy_orb.add_child(UI.panel(Rect2(0, 0, 120, 120), UI.box(Color("c94a2b"), 60, UI.GOLD, 6)))
-	UI.picture("res://assets/icons/burn.svg", Rect2(20, 6, 80, 80), _energy_orb).modulate.a = 0.5
-	_energy = UI.place(UI.label("", 46, Color.WHITE, true, 14), Rect2(0, 0, 120, 120), _energy_orb)
-	UI.place(UI.label("불씨", 22, UI.GOLD, true, 8), Rect2(0, 116, 120, 30), _energy_orb)
+	_energy_orb.tooltip_text = "커피: 카드를 쓸 때 필요해요. 내 턴마다 다시 채워져요."
+	_energy_orb.add_child(UI.panel(Rect2(0, 0, 120, 120), UI.box(Color("8a5a3b"), 60, UI.PAPER, 6)))
+	UI.picture("res://assets/icons/coffee.svg", Rect2(26, -4, 68, 68), _energy_orb)
+	_energy = UI.place(UI.label("", 40, Color.WHITE, true, 14), Rect2(0, 54, 120, 56), _energy_orb)
+	UI.place(UI.label("커피", 22, UI.PAPER, true, 8), Rect2(0, 116, 120, 30), _energy_orb)
 
 	_draw_count = _pile_button(DRAW_AT, "뽑을 카드", func():
 		var ids := battle.draw_pile.map(func(c): return c.id)
@@ -96,7 +96,7 @@ func _build_hud() -> void:
 	_end.tooltip_text = "단축키 E"
 	_end.pressed.connect(end_turn)
 
-	_hint_box = UI.panel(Rect2(610, 140, 660, 100), UI.box(Color("171233e6"), 20, UI.GOLD, 3))
+	_hint_box = UI.panel(Rect2(610, 140, 660, 100), UI.box(Color("1f2d3ae6"), 20, UI.GOLD, 3))
 	add_child(_hint_box)
 	_hint = UI.place(UI.label("", 27, UI.PAPER), Rect2(10, 0, 640, 98), _hint_box)
 	_hint_box.visible = false
@@ -151,7 +151,7 @@ func _grab(view: CardView) -> void:
 		return
 	if not battle.can_play(view.card):
 		Sfx.play("debuff", 0.0, -12.0)
-		_pop_text("불씨가 모자라요", Vector2(960, 640), UI.GOLD, 40)
+		_pop_text("커피가 모자라요", Vector2(960, 640), UI.GOLD, 40)
 		return
 	held = view
 	_sticky = false
@@ -219,7 +219,7 @@ func _process(delta: float) -> void:
 	_clock += delta
 	_shake = maxf(0.0, _shake - delta * 60.0)
 	_stage.position = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake
-	_intent.position = Vector2(0, -_enemy.height - 62 + sin(_clock * 2.5) * 6)
+	_intent.position = Vector2(0, -_enemy.height - 50 + sin(_clock * 2.5) * 6)
 
 	var over := _card_at(_mouse) if can_act() and held == null else null
 	if over != _hovered:
@@ -269,7 +269,7 @@ func _update_arrow() -> void:
 	_arrow_head.position = _mouse
 	_arrow_head.rotation = (points[20] - points[18]).angle()
 	var ready := _mouse.y < PLAY_LINE
-	_arrow.default_color = UI.RED if ready else Color("8d86b3")
+	_arrow.default_color = UI.RED if ready else Color("8fa0ad")
 	_arrow_head.color = _arrow.default_color
 
 
@@ -330,6 +330,8 @@ func _show(e: Dictionary) -> void:
 			await _wait(0.65)
 			_sync(e)
 			_intent.visible = false
+			_say(e.say)
+			await _wait(0.45)
 		"hurt":
 			await _show_hurt(e)
 		"block":
@@ -348,7 +350,7 @@ func _show(e: Dictionary) -> void:
 			Sfx.play("roar", 0.0, 2.0)
 			_shake = 26.0
 			_enemy.cast(UI.RED)
-			_banner("%s 화났다!" % _with_particle(battle.enemy_def.name), UI.RED)
+			_banner(battle.enemy_def.rage_say, UI.RED)
 			await _wait(1.0)
 		"end":
 			_sync(e)
@@ -364,10 +366,10 @@ func _show_hurt(e: Dictionary) -> void:
 	if e.who == "hero" and e.kind == "hit":
 		await _enemy.lunge()
 	var strength := clampf(total / 16.0, 0.35, 1.5)
-	if e.kind == "burn":
-		target.hit(strength * 0.5, UI.ORANGE)
-		_burst(target.center(), UI.ORANGE, 26, 320, -500)
-		Sfx.play("burn")
+	if e.kind == "stare":
+		target.hit(strength * 0.5, UI.PURPLE)
+		_burst(target.center(), UI.PURPLE, 26, 320, -500)
+		Sfx.play("stare")
 	elif e.n == 0:
 		target.hit(0.15, UI.BLUE)
 		_burst(target.center(), UI.BLUE, 16, 380)
@@ -380,7 +382,7 @@ func _show_hurt(e: Dictionary) -> void:
 	_sync(e)
 	if e.n > 0:
 		_shake = maxf(_shake, 7.0 + 16.0 * strength)
-		_pop_text(str(e.n), target.center() + Vector2(randf_range(-60, 60), -50), UI.ORANGE if e.kind == "burn" else Color.WHITE, int(74 + 46 * strength))
+		_pop_text(str(e.n), target.center() + Vector2(randf_range(-60, 60), -50), UI.PURPLE if e.kind == "stare" else Color.WHITE, int(74 + 46 * strength))
 		await _freeze(0.04 + 0.05 * strength)
 	else:
 		_pop_text("막음!" if total > 0 else "0", target.center() + Vector2(0, -50), UI.BLUE, 60)
@@ -390,10 +392,10 @@ func _show_hurt(e: Dictionary) -> void:
 func _show_status(e: Dictionary) -> void:
 	_sync(e)
 	var target := _side(e.who)
-	var color: Color = {"burn": UI.ORANGE, "mark": UI.RED, "weak": Color("7ac9a0"), "power": UI.GOLD}[e.kind]
+	var color: Color = {"stare": UI.PURPLE, "mark": UI.RED, "weak": Color("6f93ab"), "power": UI.GOLD}[e.kind]
 	target.cast(color)
 	_burst(target.center(), color, 16, 260, -300)
-	Sfx.play("burn" if e.kind == "burn" else ("buff" if e.kind == "power" else "debuff"))
+	Sfx.play("stare" if e.kind == "stare" else ("buff" if e.kind == "power" else "debuff"))
 	_pop_text("%s +%d" % [UI.STATUS[e.kind][0], e.n], target.center() + Vector2(0, -120), color, 46)
 	_set_intent()
 	await _wait(0.16 if _my_turn else 0.45)
@@ -501,10 +503,12 @@ func _set_intent() -> void:
 				lines.append("%s %d을(를) %s 해요." % [UI.STATUS[effect.do][0], n, "얻으려고" if effect.do == "power" else "나에게 걸려고"])
 	for part in parts:
 		x += part[2]
-	var box := UI.panel(Rect2(-x / 2 - 14, -38, x + 28, 76), UI.box(Color("171233d9"), 22, UI.RED if parts.any(func(p): return p[0] == "attack") else UI.BLUE, 3))
+	var box := UI.panel(Rect2(-x / 2 - 14, -38, x + 28, 76), UI.box(Color("1f2d3ad9"), 22, UI.RED if parts.any(func(p): return p[0] == "attack") else UI.BLUE, 3))
 	box.mouse_filter = Control.MOUSE_FILTER_STOP
-	box.tooltip_text = "적의 다음 행동\n" + "\n".join(lines)
+	box.tooltip_text = "적의 다음 행동: %s\n" % battle.intent_say + "\n".join(lines)
 	_intent.add_child(box)
+	var say := UI.label("“%s”" % battle.intent_say, 24, UI.PAPER, false, 10)
+	UI.place(say, Rect2(x / 2 + 14 - 250, -42, 500, 38), box)
 	var at := 14.0
 	for part in parts:
 		UI.picture("res://assets/icons/%s.svg" % part[0], Rect2(at, 10, 56, 56), box)
@@ -518,11 +522,11 @@ func _update_hint() -> void:
 		return
 	var text := ""
 	if _plays == 0:
-		text = "카드를 위로 끌어 올리면 사용돼요.\n카드 왼쪽 위 숫자만큼 불씨를 써요."
+		text = "카드를 위로 끌어 올리면 사용돼요.\n카드 왼쪽 위 숫자만큼 커피를 써요."
 	elif battle.turn == 1 and battle.hand.any(battle.can_play):
-		text = "적 머리 위 표시는 적의 다음 행동이에요.\n공격이 오면 [옷깃 여미기]로 막아보세요."
+		text = "적 머리 위 표시는 적의 다음 행동이에요.\n공격이 오면 [못 들은 척]로 막아보세요."
 	elif battle.turn == 1:
-		text = "불씨를 다 썼네요.\n오른쪽 [턴 마치기]를 눌러주세요."
+		text = "커피를 다 썼네요.\n오른쪽 [턴 마치기]를 눌러주세요."
 	elif battle.turn == 2:
 		text = "방어는 내 턴이 오면 사라져요.\n아이콘에 마우스를 올리면 설명이 나와요."
 	_hint.text = text
@@ -562,22 +566,21 @@ func _pop_text(text: String, at: Vector2, color: Color, font_size: int) -> void:
 
 func _slash(target: FighterView) -> void:
 	var s := Sprite2D.new()
-	s.texture = load("res://assets/art/slash.svg")
-	s.material = UI.additive()
+	s.texture = load("res://assets/art/pow.svg")
 	s.position = target.center()
 	s.rotation = randf_range(-0.7, 0.7)
-	s.scale = Vector2(0.3, 0.9)
+	s.scale = Vector2(0.3, 0.3)
+	s.modulate = Color("ffe04a")
 	_effects.add_child(s)
 	var t := s.create_tween()
-	t.tween_property(s, "scale", Vector2(1.25, 1.1), 0.07)
+	t.tween_property(s, "scale", Vector2(1.0, 1.0), 0.07)
 	t.tween_property(s, "modulate:a", 0.0, 0.12)
 	t.tween_callback(s.queue_free)
 
 
 func _burst(at: Vector2, color: Color, amount: int, speed: float, lift := 900.0) -> void:
 	var p := CPUParticles2D.new()
-	p.texture = load("res://assets/art/spark.svg")
-	p.material = UI.additive()
+	p.texture = load("res://assets/art/dot.svg")
 	p.position = at
 	p.one_shot = true
 	p.explosiveness = 0.95
@@ -590,8 +593,8 @@ func _burst(at: Vector2, color: Color, amount: int, speed: float, lift := 900.0)
 	p.initial_velocity_min = speed * 0.4
 	p.initial_velocity_max = speed
 	p.gravity = Vector2(0, lift)
-	p.scale_amount_min = 0.3
-	p.scale_amount_max = 1.0
+	p.scale_amount_min = 0.25
+	p.scale_amount_max = 0.8
 	p.color = color
 	var fade := Gradient.new()
 	fade.set_color(0, Color.WHITE)
@@ -602,7 +605,22 @@ func _burst(at: Vector2, color: Color, amount: int, speed: float, lift := 900.0)
 	p.finished.connect(p.queue_free)
 
 
-## 이름 끝 글자의 받침에 맞춰 이/가를 붙인다.
-static func _with_particle(word: String) -> String:
-	var code := word.unicode_at(word.length() - 1)
-	return word + ("이" if code >= 0xAC00 and (code - 0xAC00) % 28 > 0 else "가")
+
+## 적이 행동하면서 하는 말.
+func _say(text: String) -> void:
+	var l := UI.label(text, 38, UI.INK, true)
+	var width := UI.title_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x + 60
+	var bubble := UI.panel(Rect2(-width - 90, -_enemy.height * 0.8 - 50, width, 84), UI.box(Color.WHITE, 30, UI.INK, 5))
+	var tail := Polygon2D.new()
+	tail.polygon = PackedVector2Array([Vector2(width - 6, 30), Vector2(width + 34, 62), Vector2(width - 6, 62)])
+	tail.color = UI.INK
+	bubble.add_child(tail)
+	UI.place(l, Rect2(0, 4, width, 80), bubble)
+	_enemy.add_child(bubble)
+	bubble.pivot_offset = Vector2(width, 70)
+	bubble.scale = Vector2.ZERO
+	var t := bubble.create_tween()
+	t.tween_property(bubble, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_interval(1.1)
+	t.tween_property(bubble, "modulate:a", 0.0, 0.2)
+	t.tween_callback(bubble.queue_free)

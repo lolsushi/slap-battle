@@ -2,17 +2,18 @@ class_name UI
 extends RefCounted
 ## 글꼴, 색, 버튼처럼 여러 화면이 함께 쓰는 모양.
 
-const INK := Color("171233")
-const PAPER := Color("f7ecd6")
-const ORANGE := Color("ff9340")
-const GOLD := Color("ffd27a")
-const RED := Color("ff5d5d")
-const BLUE := Color("7cc4ff")
+const INK := Color("1f2d3a")
+const PAPER := Color("fffaf0")
+const MAIN := Color("ffb02e")
+const GOLD := Color("ffd84d")
+const RED := Color("f0433f")
+const PURPLE := Color("8a5bd6")
+const BLUE := Color("4a9be8")
 
 const STATUS := {
-	"burn": ["화상", "적의 턴이 시작될 때 이 숫자만큼 피해를 줘요.\n방어를 무시하고, 매번 1씩 줄어요."],
-	"mark": ["균열", "받는 피해가 1.5배가 돼요. 턴마다 1씩 줄어요."],
-	"weak": ["위축", "주는 피해가 4분의 3으로 줄어요. 턴마다 1씩 줄어요."],
+	"stare": ["눈치", "적의 턴이 시작될 때 이 숫자만큼 피해를 줘요.\n방어를 무시하고, 매번 1씩 줄어요."],
+	"mark": ["당황", "받는 피해가 1.5배가 돼요. 턴마다 1씩 줄어요."],
+	"weak": ["피곤", "주는 피해가 4분의 3으로 줄어요. 턴마다 1씩 줄어요."],
 	"power": ["기세", "공격할 때마다 이 숫자만큼 피해가 늘어요."],
 }
 
@@ -33,7 +34,7 @@ static func theme() -> Theme:
 	t.default_font_size = 26
 	t.set_font_size("font_size", "TooltipLabel", 24)
 	t.set_color("font_color", "TooltipLabel", PAPER)
-	t.set_stylebox("panel", "TooltipPanel", box(Color("171233f2"), 12, GOLD, 2, 14))
+	t.set_stylebox("panel", "TooltipPanel", box(Color("1f2d3af2"), 12, GOLD, 2, 14))
 	return t
 
 
@@ -92,15 +93,15 @@ static func button(text: String, size := 34, main := true) -> Button:
 	b.focus_mode = Control.FOCUS_NONE
 	b.add_theme_font_override("font", title_font)
 	b.add_theme_font_size_override("font_size", size)
-	var base := ORANGE if main else Color("4a3f86")
+	var base := MAIN if main else Color("4d6478")
 	var ink := INK if main else PAPER
 	for state in ["font_color", "font_hover_color", "font_pressed_color"]:
 		b.add_theme_color_override(state, ink)
-	b.add_theme_color_override("font_disabled_color", Color("a79fcb"))
+	b.add_theme_color_override("font_disabled_color", Color("9fb0bd"))
 	b.add_theme_stylebox_override("normal", _button_box(base, INK, size))
 	b.add_theme_stylebox_override("hover", _button_box(base.lightened(0.25), PAPER, size))
 	b.add_theme_stylebox_override("pressed", _button_box(base.darkened(0.2), PAPER, size))
-	b.add_theme_stylebox_override("disabled", _button_box(Color("2b2550"), INK, size))
+	b.add_theme_stylebox_override("disabled", _button_box(Color("3b4c5b"), INK, size))
 	b.mouse_entered.connect(func(): if not b.disabled: Sfx.play("hover"))
 	b.pressed.connect(func(): Sfx.play("click"))
 	return b
@@ -116,7 +117,6 @@ static func picture(path: String, rect: Rect2, parent: Node) -> TextureRect:
 	return t
 
 
-static func additive() -> CanvasItemMaterial:
-	var m := CanvasItemMaterial.new()
-	m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	return m
+## build.json은 새 버전을 낼 때 tools/publish.sh가 올린다.
+static func version() -> String:
+	return "0.%d" % int(JSON.parse_string(FileAccess.get_file_as_string("res://build.json")).build)

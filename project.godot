@@ -2,11 +2,12 @@ config_version=5
 
 [application]
 
-config/name="밤의 등불지기 (임시)"
-config/version="0.1.0"
-run/main_scene="res://scenes/main.tscn"
+config/name="퇴근 사수"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="LeaveOnTime"
+run/main_scene="res://scenes/boot.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
-boot_splash/bg_color=Color(0.06, 0.055, 0.14, 1)
+boot_splash/bg_color=Color(0.957, 0.918, 0.847, 1)
 boot_splash/show_image=false
 config/icon="res://assets/icons/app.svg"
 
@@ -24,4 +25,4 @@ window/stretch/aspect="keep"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/default_filters/use_nearest_mipmap_filter=false
-environment/defaults/default_clear_color=Color(0.06, 0.055, 0.14, 1)
+environment/defaults/default_clear_color=Color(0.957, 0.918, 0.847, 1)
