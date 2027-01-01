@@ -1,0 +1,11 @@
+{
+  "hero": {"name": "등불지기", "hp": 60, "energy": 3, "draw": 5, "heal_after_win": 10},
+  "starter_deck": ["strike", "strike", "strike", "strike", "guard", "guard", "guard", "guard", "spark", "spark"],
+  "battles": [
+    {"enemy": "lantern"},
+    {"enemy": "jar"},
+    {"enemy": "lantern", "title": "성난 ", "hp_rate": 1.5, "damage_plus": 2},
+    {"enemy": "jar", "title": "깊은 ", "hp_rate": 1.35, "damage_plus": 2},
+    {"enemy": "toad"}
+  ]
+}

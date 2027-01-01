@@ -1,0 +1,33 @@
+{
+  "lantern": {
+    "name": "청사초롱 도깨비", "hp": 36, "art": "lantern",
+    "moves": {
+      "bite":  [{"do": "damage", "n": 8}],
+      "guard": [{"do": "block", "n": 6}, {"do": "damage", "n": 5}],
+      "flurry":[{"do": "damage", "n": 4, "times": 3}]
+    },
+    "pattern": ["bite", "guard", "flurry"]
+  },
+  "jar": {
+    "name": "항아리 귀신", "hp": 48, "art": "jar",
+    "moves": {
+      "wail":  [{"do": "weak", "n": 2}, {"do": "damage", "n": 5}],
+      "slam":  [{"do": "damage", "n": 13}],
+      "hide":  [{"do": "block", "n": 10}, {"do": "power", "n": 2}]
+    },
+    "pattern": ["wail", "slam", "hide", "slam"]
+  },
+  "toad": {
+    "name": "달 삼킨 두꺼비", "hp": 130, "art": "toad", "boss": true,
+    "moves": {
+      "tongue":[{"do": "damage", "n": 11}],
+      "croak": [{"do": "weak", "n": 2}, {"do": "block", "n": 10}],
+      "spit":  [{"do": "damage", "n": 5, "times": 3}],
+      "inhale":[{"do": "block", "n": 14}, {"do": "power", "n": 2}],
+      "crush": [{"do": "damage", "n": 20}]
+    },
+    "pattern": ["tongue", "croak", "spit", "inhale"],
+    "rage_at": 0.5,
+    "rage_pattern": ["inhale", "crush", "spit"]
+  }
+}
